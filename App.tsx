@@ -1,0 +1,141 @@
+
+import React, { useState, useMemo, useCallback } from 'react';
+import { Allocation, Holding, ReallocationAction } from './types';
+import { GoalSetter } from './components/GoalSetter';
+import { PortfolioInput } from './components/PortfolioInput';
+import { AllocationChart } from './components/AllocationChart';
+import { Recommendations } from './components/Recommendations';
+import { generateReallocationAdvice } from './services/geminiService';
+import { LogoIcon } from './components/IconComponents';
+
+const App: React.FC = () => {
+    const [targetAllocation, setTargetAllocation] = useState<Allocation>({ stock: 60, crypto: 20, retirement: 20 });
+    const [holdings, setHoldings] = useState<Holding[]>([]);
+    const [otherAssetValues, setOtherAssetValues] = useState<{ crypto: number, retirement: number }>({ crypto: 0, retirement: 0 });
+    const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
+    const [summary, setSummary] = useState<string>('');
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const stockValue = useMemo(() => holdings.reduce((acc, h) => acc + h.equity, 0), [holdings]);
+    const totalValue = useMemo(() => stockValue + otherAssetValues.crypto + otherAssetValues.retirement, [stockValue, otherAssetValues]);
+
+    const currentAllocation = useMemo<Allocation>(() => {
+        if (totalValue === 0) {
+            return { stock: 0, crypto: 0, retirement: 0 };
+        }
+        return {
+            stock: Math.round((stockValue / totalValue) * 100),
+            crypto: Math.round((otherAssetValues.crypto / totalValue) * 100),
+            retirement: Math.round((otherAssetValues.retirement / totalValue) * 100),
+        };
+    }, [stockValue, otherAssetValues, totalValue]);
+
+    const handleFileUpload = (newHoldings: Holding[]) => {
+        setHoldings(newHoldings);
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+
+    const handleOtherAssetsChange = (assets: { crypto: number, retirement: number }) => {
+        setOtherAssetValues(assets);
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+
+    const handleGetAdvice = useCallback(async () => {
+        if (totalValue === 0) {
+            setError("Please upload your holdings and enter asset values to get advice.");
+            return;
+        }
+        if (targetAllocation.stock + targetAllocation.crypto + targetAllocation.retirement !== 100) {
+            setError("Target allocation percentages must add up to 100%.");
+            return;
+        }
+
+        setIsLoading(true);
+        setError(null);
+        setRecommendations([]);
+        setSummary('');
+
+        try {
+            const advice = await generateReallocationAdvice(
+                { stock: stockValue, crypto: otherAssetValues.crypto, retirement: otherAssetValues.retirement },
+                targetAllocation,
+                totalValue
+            );
+            setRecommendations(advice.actions);
+            setSummary(advice.summary);
+        } catch (e) {
+            console.error(e);
+            setError("Failed to get advice from AI. Please check your API key and try again.");
+        } finally {
+            setIsLoading(false);
+        }
+    }, [totalValue, targetAllocation, stockValue, otherAssetValues]);
+
+
+    return (
+        <div className="min-h-screen bg-gray-900 text-gray-100 font-sans p-4 sm:p-6 lg:p-8">
+            <div className="max-w-7xl mx-auto">
+                <header className="flex items-center justify-between mb-8">
+                    <div className="flex items-center space-x-3">
+                        <LogoIcon />
+                        <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
+                            Portfolio Rebalancer AI
+                        </h1>
+                    </div>
+                </header>
+
+                <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-8">
+                        <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
+                        <PortfolioInput onFileUpload={handleFileUpload} onOtherAssetsChange={handleOtherAssetsChange} />
+                         <div className="flex justify-center">
+                            <button
+                                onClick={handleGetAdvice}
+                                disabled={isLoading || totalValue === 0}
+                                className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold rounded-lg shadow-lg transition-transform transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
+                            >
+                                {isLoading ? 'Analyzing...' : 'Get Rebalancing Advice'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="space-y-8">
+                       <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
+                           <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Portfolio Overview</h2>
+                            {totalValue > 0 ? (
+                                <>
+                                 <p className="text-center text-3xl font-mono mb-6 tracking-wider">${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                      <h3 className="text-lg font-semibold text-center mb-2 text-green-400">Current Allocation</h3>
+                                      <AllocationChart allocation={currentAllocation} />
+                                    </div>
+                                    <div>
+                                      <h3 className="text-lg font-semibold text-center mb-2 text-blue-400">Target Allocation</h3>
+                                      <AllocationChart allocation={targetAllocation} />
+                                    </div>
+                                 </div>
+                                </>
+                            ) : (
+                                <div className="text-center py-12 text-gray-500">
+                                    <p>Your portfolio analysis will appear here.</p>
+                                </div>
+                            )}
+                       </div>
+                       
+                        {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
+                        
+                        <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} />
+                    </div>
+                </main>
+            </div>
+        </div>
+    );
+};
+
+export default App;
