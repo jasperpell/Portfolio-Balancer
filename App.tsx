@@ -10,15 +10,22 @@ import { LogoIcon } from './components/IconComponents';
 
 const App: React.FC = () => {
     const [targetAllocation, setTargetAllocation] = useState<Allocation>({ stock: 60, crypto: 20, retirement: 20 });
-    const [holdings, setHoldings] = useState<Holding[]>([]);
-    const [otherAssetValues, setOtherAssetValues] = useState<{ crypto: number, retirement: number }>({ crypto: 0, retirement: 0 });
+    const [stockHoldings, setStockHoldings] = useState<Holding[]>([]);
+    const [cryptoHoldings, setCryptoHoldings] = useState<Holding[]>([]);
+    const [retirementHoldings, setRetirementHoldings] = useState<Holding[]>([]);
+    const [stockFileName, setStockFileName] = useState<string>('');
+    const [cryptoFileName, setCryptoFileName] = useState<string>('');
+    const [retirementFileName, setRetirementFileName] = useState<string>('');
     const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
     const [summary, setSummary] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
-    const stockValue = useMemo(() => holdings.reduce((acc, h) => acc + h.equity, 0), [holdings]);
-    const totalValue = useMemo(() => stockValue + otherAssetValues.crypto + otherAssetValues.retirement, [stockValue, otherAssetValues]);
+    const stockValue = useMemo(() => stockHoldings.reduce((acc, h) => acc + h.equity, 0), [stockHoldings]);
+    const cryptoValue = useMemo(() => cryptoHoldings.reduce((acc, h) => acc + h.equity, 0), [cryptoHoldings]);
+    const retirementValue = useMemo(() => retirementHoldings.reduce((acc, h) => acc + h.equity, 0), [retirementHoldings]);
+
+    const totalValue = useMemo(() => stockValue + cryptoValue + retirementValue, [stockValue, cryptoValue, retirementValue]);
 
     const currentAllocation = useMemo<Allocation>(() => {
         if (totalValue === 0) {
@@ -26,20 +33,54 @@ const App: React.FC = () => {
         }
         return {
             stock: Math.round((stockValue / totalValue) * 100),
-            crypto: Math.round((otherAssetValues.crypto / totalValue) * 100),
-            retirement: Math.round((otherAssetValues.retirement / totalValue) * 100),
+            crypto: Math.round((cryptoValue / totalValue) * 100),
+            retirement: Math.round((retirementValue / totalValue) * 100),
         };
-    }, [stockValue, otherAssetValues, totalValue]);
+    }, [stockValue, cryptoValue, retirementValue, totalValue]);
 
-    const handleFileUpload = (newHoldings: Holding[]) => {
-        setHoldings(newHoldings);
+    const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
+        setStockHoldings(newHoldings);
+        setStockFileName(name);
         setRecommendations([]);
         setSummary('');
         setError(null);
     };
 
-    const handleOtherAssetsChange = (assets: { crypto: number, retirement: number }) => {
-        setOtherAssetValues(assets);
+    const handleCryptoFileUpload = (newHoldings: Holding[], name: string) => {
+        setCryptoHoldings(newHoldings);
+        setCryptoFileName(name);
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+    
+    const handleRetirementFileUpload = (newHoldings: Holding[], name: string) => {
+        setRetirementHoldings(newHoldings);
+        setRetirementFileName(name);
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+
+    const handleStockFileClear = () => {
+        setStockHoldings([]);
+        setStockFileName('');
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+
+    const handleCryptoFileClear = () => {
+        setCryptoHoldings([]);
+        setCryptoFileName('');
+        setRecommendations([]);
+        setSummary('');
+        setError(null);
+    };
+
+    const handleRetirementFileClear = () => {
+        setRetirementHoldings([]);
+        setRetirementFileName('');
         setRecommendations([]);
         setSummary('');
         setError(null);
@@ -47,7 +88,7 @@ const App: React.FC = () => {
 
     const handleGetAdvice = useCallback(async () => {
         if (totalValue === 0) {
-            setError("Please upload your holdings and enter asset values to get advice.");
+            setError("Please upload your holdings to get advice.");
             return;
         }
         if (targetAllocation.stock + targetAllocation.crypto + targetAllocation.retirement !== 100) {
@@ -62,7 +103,7 @@ const App: React.FC = () => {
 
         try {
             const advice = await generateReallocationAdvice(
-                { stock: stockValue, crypto: otherAssetValues.crypto, retirement: otherAssetValues.retirement },
+                { stock: stockValue, crypto: cryptoValue, retirement: retirementValue },
                 targetAllocation,
                 totalValue
             );
@@ -74,7 +115,7 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [totalValue, targetAllocation, stockValue, otherAssetValues]);
+    }, [totalValue, targetAllocation, stockValue, cryptoValue, retirementValue]);
 
 
     return (
@@ -92,7 +133,17 @@ const App: React.FC = () => {
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
-                        <PortfolioInput onFileUpload={handleFileUpload} onOtherAssetsChange={handleOtherAssetsChange} />
+                        <PortfolioInput 
+                            stockFileName={stockFileName}
+                            cryptoFileName={cryptoFileName}
+                            retirementFileName={retirementFileName}
+                            onStockFileUpload={handleStockFileUpload}
+                            onCryptoFileUpload={handleCryptoFileUpload}
+                            onRetirementFileUpload={handleRetirementFileUpload}
+                            onStockFileClear={handleStockFileClear} 
+                            onCryptoFileClear={handleCryptoFileClear}
+                            onRetirementFileClear={handleRetirementFileClear}
+                        />
                          <div className="flex justify-center">
                             <button
                                 onClick={handleGetAdvice}

@@ -1,5 +1,5 @@
 {
-  "name": "Portfolio Rebalancer AI",
+  "name": "Portfolio Balancer",
   "description": "An intelligent portfolio rebalancing tool that helps you align your investments with your financial goals. Upload your stock holdings, specify your target allocation for stocks, crypto, and retirement, and receive AI-powered recommendations on how to adjust your portfolio.",
   "requestFramePermissions": []
 }

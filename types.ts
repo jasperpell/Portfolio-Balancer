@@ -1,8 +1,7 @@
-
 export interface Holding {
     name: string;
     symbol: string;
-    shares: number;
+    quantity: number;
     price: number;
     averageCost: number;
     totalReturn: number;

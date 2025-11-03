@@ -1,38 +1,57 @@
 
 import React, { useState } from 'react';
 import { Holding } from '../types';
-import { UploadIcon } from './IconComponents';
+import { UploadIcon, FileIcon, CloseIcon } from './IconComponents';
 
 interface PortfolioInputProps {
-    onFileUpload: (holdings: Holding[]) => void;
-    onOtherAssetsChange: (assets: { crypto: number, retirement: number }) => void;
+    stockFileName: string;
+    cryptoFileName: string;
+    retirementFileName: string;
+    onStockFileUpload: (holdings: Holding[], fileName: string) => void;
+    onCryptoFileUpload: (holdings: Holding[], fileName: string) => void;
+    onRetirementFileUpload: (holdings: Holding[], fileName: string) => void;
+    onStockFileClear: () => void;
+    onCryptoFileClear: () => void;
+    onRetirementFileClear: () => void;
 }
 
-export const PortfolioInput: React.FC<PortfolioInputProps> = ({ onFileUpload, onOtherAssetsChange }) => {
-    const [fileName, setFileName] = useState<string>('');
-    const [cryptoValue, setCryptoValue] = useState<string>('');
-    const [retirementValue, setRetirementValue] = useState<string>('');
+export const PortfolioInput: React.FC<PortfolioInputProps> = ({ 
+    stockFileName, 
+    cryptoFileName, 
+    retirementFileName,
+    onStockFileUpload, 
+    onCryptoFileUpload, 
+    onRetirementFileUpload,
+    onStockFileClear,
+    onCryptoFileClear,
+    onRetirementFileClear,
+}) => {
     const [error, setError] = useState<string | null>(null);
 
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, uploader: (holdings: Holding[], fileName: string) => void) => {
         const file = event.target.files?.[0];
         if (file) {
-            setFileName(file.name);
             setError(null);
             const reader = new FileReader();
             reader.onload = (e) => {
                 const text = e.target?.result as string;
                 try {
                     const lines = text.split('\n').filter(line => line.trim() !== '');
-                    const headers = lines[0].split(',').map(h => h.trim());
-                    const requiredHeaders = ['name', 'symbol', 'shares', 'price', 'equity'];
-                    if (!requiredHeaders.every(h => headers.includes(h))) {
-                       throw new Error('CSV must contain name, symbol, shares, price, and equity columns.');
+                    if (lines.length < 2) {
+                        throw new Error('CSV is empty or has only a header row.');
+                    }
+                    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                    
+                    const hasRequired = ['name', 'symbol', 'price', 'equity'].every(rh => headers.includes(rh));
+                    const hasQuantity = headers.includes('shares') || headers.includes('quantity');
+
+                    if (!hasRequired || !hasQuantity) {
+                       throw new Error('CSV must contain name, symbol, (shares or quantity), price, and equity columns.');
                     }
                     
                     const holdings: Holding[] = lines.slice(1).map(line => {
                         const values = line.split(',');
-                        const holdingData: any = {};
+                        const holdingData: { [key: string]: string } = {};
                         headers.forEach((header, index) => {
                            holdingData[header] = values[index];
                         });
@@ -40,16 +59,17 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({ onFileUpload, on
                         return {
                             name: holdingData.name,
                             symbol: holdingData.symbol,
-                            shares: parseFloat(holdingData.shares),
+                            quantity: parseFloat(holdingData.shares || holdingData.quantity),
                             price: parseFloat(holdingData.price),
-                            averageCost: parseFloat(holdingData.averageCost || '0'),
-                            totalReturn: parseFloat(holdingData.totalReturn || '0'),
+                            averageCost: parseFloat(holdingData.averagecost || holdingData.averageco || '0'),
+                            totalReturn: parseFloat(holdingData.totalreturn || '0'),
                             equity: parseFloat(holdingData.equity),
                         };
                     });
-                     onFileUpload(holdings.filter(h => !isNaN(h.equity)));
+                     uploader(holdings.filter(h => h && !isNaN(h.equity) && !isNaN(h.quantity)), file.name);
                 } catch (err) {
-                    setError('Failed to parse CSV. Please ensure it is correctly formatted.');
+                    const message = err instanceof Error ? err.message : 'Please ensure the file is correctly formatted.';
+                    setError(`Failed to parse CSV: ${message}`);
                     console.error(err);
                 }
             };
@@ -57,65 +77,99 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({ onFileUpload, on
         }
     };
 
-    const handleValueChange = (setter: React.Dispatch<React.SetStateAction<string>>, value: string) => {
-        if (/^\d*\.?\d*$/.test(value)) { // allow numbers and one decimal
-            setter(value);
-            const cryptoNum = parseFloat(value === cryptoValue ? value : cryptoValue) || 0;
-            const retirementNum = parseFloat(value === retirementValue ? value : retirementValue) || 0;
-            onOtherAssetsChange({ crypto: cryptoNum, retirement: retirementNum });
-        }
-    }
-
-
     return (
         <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
             <h2 className="text-xl font-bold mb-1 text-gray-300">2. Input Your Portfolio</h2>
-            <p className="text-sm text-gray-500 mb-6">Upload stock holdings and enter other asset values.</p>
+            <p className="text-sm text-gray-500 mb-6">Upload stock/crypto holdings and enter other asset values.</p>
 
-            {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
+            {error && <p className="text-red-400 text-sm mb-4 text-center bg-red-900/30 p-2 rounded-md">{error}</p>}
             
             <div className="space-y-4">
                 <div>
                     <label className="block text-sm font-medium text-gray-400 mb-2">Stock Holdings (CSV)</label>
-                    <label htmlFor="file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
-                        <span className="flex items-center space-x-2">
-                            <UploadIcon />
-                            <span className="font-medium text-gray-400">
-                                {fileName || 'Drop file or click to upload'}
+                    {stockFileName ? (
+                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
+                            <div className="flex items-center space-x-3 overflow-hidden">
+                                <FileIcon />
+                                <span className="font-medium text-gray-300 truncate" title={stockFileName}>{stockFileName}</span>
+                            </div>
+                            <button 
+                                onClick={onStockFileClear} 
+                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
+                                aria-label="Remove stock file"
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+                    ) : (
+                        <label htmlFor="stock-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
+                            <span className="flex items-center space-x-2">
+                                <UploadIcon />
+                                <span className="font-medium text-gray-400">
+                                    Drop file or click to upload
+                                </span>
                             </span>
-                        </span>
-                        <input id="file-upload" type="file" accept=".csv" onChange={handleFileChange} className="hidden" />
-                    </label>
+                            <input id="stock-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onStockFileUpload)} className="hidden" />
+                        </label>
+                    )}
                 </div>
-                
-                 <div>
-                    <label htmlFor="crypto-value" className="block text-sm font-medium text-gray-400 mb-2">Total Crypto Value</label>
-                    <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
-                        <input
-                            id="crypto-value"
-                            type="text"
-                            value={cryptoValue}
-                            onChange={(e) => handleValueChange(setCryptoValue, e.target.value)}
-                            placeholder="e.g., 5000"
-                            className="w-full pl-7 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                        />
-                    </div>
+
+                <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">Crypto Holdings (CSV)</label>
+                    {cryptoFileName ? (
+                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
+                            <div className="flex items-center space-x-3 overflow-hidden">
+                                <FileIcon />
+                                <span className="font-medium text-gray-300 truncate" title={cryptoFileName}>{cryptoFileName}</span>
+                            </div>
+                            <button 
+                                onClick={onCryptoFileClear} 
+                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
+                                aria-label="Remove crypto file"
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+                    ) : (
+                        <label htmlFor="crypto-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
+                            <span className="flex items-center space-x-2">
+                                <UploadIcon />
+                                <span className="font-medium text-gray-400">
+                                    Drop file or click to upload
+                                </span>
+                            </span>
+                            <input id="crypto-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onCryptoFileUpload)} className="hidden" />
+                        </label>
+                    )}
                 </div>
 
                  <div>
-                    <label htmlFor="retirement-value" className="block text-sm font-medium text-gray-400 mb-2">Total Retirement Value</label>
-                     <div className="relative">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
-                        <input
-                            id="retirement-value"
-                            type="text"
-                            value={retirementValue}
-                            onChange={(e) => handleValueChange(setRetirementValue, e.target.value)}
-                            placeholder="e.g., 25000"
-                            className="w-full pl-7 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-md focus:ring-purple-500 focus:border-purple-500"
-                        />
-                    </div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">Retirement Holdings (CSV)</label>
+                    {retirementFileName ? (
+                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
+                            <div className="flex items-center space-x-3 overflow-hidden">
+                                <FileIcon />
+                                <span className="font-medium text-gray-300 truncate" title={retirementFileName}>{retirementFileName}</span>
+                            </div>
+                            <button 
+                                onClick={onRetirementFileClear} 
+                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
+                                aria-label="Remove retirement file"
+                            >
+                                <CloseIcon />
+                            </button>
+                        </div>
+                    ) : (
+                        <label htmlFor="retirement-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
+                            <span className="flex items-center space-x-2">
+                                <UploadIcon />
+                                <span className="font-medium text-gray-400">
+                                    Drop file or click to upload
+                                </span>
+                            </span>
+                            <input id="retirement-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onRetirementFileUpload)} className="hidden" />
+                        </label>
+                    )}
                 </div>
             </div>
         </div>
