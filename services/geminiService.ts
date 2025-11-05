@@ -1,4 +1,4 @@
-
+/*
 import { GoogleGenAI, Type } from "@google/genai";
 import { Allocation, GeminiAdviceResponse } from "../types";
 
@@ -91,3 +91,4 @@ export const generateReallocationAdvice = async (
     
     return parsedResponse as GeminiAdviceResponse;
 };
+*/

@@ -4,8 +4,8 @@ import { Allocation, Holding, ReallocationAction } from './types';
 import { GoalSetter } from './components/GoalSetter';
 import { PortfolioInput } from './components/PortfolioInput';
 import { AllocationChart } from './components/AllocationChart';
-import { Recommendations } from './components/Recommendations';
-import { generateReallocationAdvice } from './services/geminiService';
+// import { Recommendations } from './components/Recommendations';
+// import { generateReallocationAdvice } from './services/geminiService';
 import { LogoIcon } from './components/IconComponents';
 
 const App: React.FC = () => {
@@ -16,10 +16,10 @@ const App: React.FC = () => {
     const [stockFileName, setStockFileName] = useState<string>('');
     const [cryptoFileName, setCryptoFileName] = useState<string>('');
     const [retirementFileName, setRetirementFileName] = useState<string>('');
-    const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
-    const [summary, setSummary] = useState<string>('');
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+    // const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
+    // const [summary, setSummary] = useState<string>('');
+    // const [isLoading, setIsLoading] = useState<boolean>(false);
+    // const [error, setError] = useState<string | null>(null);
 
     const stockValue = useMemo(() => stockHoldings.reduce((acc, h) => acc + h.equity, 0), [stockHoldings]);
     const cryptoValue = useMemo(() => cryptoHoldings.reduce((acc, h) => acc + h.equity, 0), [cryptoHoldings]);
@@ -41,52 +41,52 @@ const App: React.FC = () => {
     const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
         setStockHoldings(newHoldings);
         setStockFileName(name);
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
 
     const handleCryptoFileUpload = (newHoldings: Holding[], name: string) => {
         setCryptoHoldings(newHoldings);
         setCryptoFileName(name);
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
     
     const handleRetirementFileUpload = (newHoldings: Holding[], name: string) => {
         setRetirementHoldings(newHoldings);
         setRetirementFileName(name);
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
 
     const handleStockFileClear = () => {
         setStockHoldings([]);
         setStockFileName('');
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
 
     const handleCryptoFileClear = () => {
         setCryptoHoldings([]);
         setCryptoFileName('');
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
 
     const handleRetirementFileClear = () => {
         setRetirementHoldings([]);
         setRetirementFileName('');
-        setRecommendations([]);
-        setSummary('');
-        setError(null);
+        // setRecommendations([]);
+        // setSummary('');
+        // setError(null);
     };
 
-    const handleGetAdvice = useCallback(async () => {
+    /* const handleGetAdvice = useCallback(async () => {
         if (totalValue === 0) {
             setError("Please upload your holdings to get advice.");
             return;
@@ -115,7 +115,7 @@ const App: React.FC = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [totalValue, targetAllocation, stockValue, cryptoValue, retirementValue]);
+    }, [totalValue, targetAllocation, stockValue, cryptoValue, retirementValue]); */
 
 
     return (
@@ -123,9 +123,9 @@ const App: React.FC = () => {
             <div className="max-w-7xl mx-auto">
                 <header className="flex items-center justify-between mb-8">
                     <div className="flex items-center space-x-3">
-                        <LogoIcon />
+                        {/* <LogoIcon /> */}
                         <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
-                            Portfolio Rebalancer AI
+                            Portfolio Rebalancer
                         </h1>
                     </div>
                 </header>
@@ -144,7 +144,7 @@ const App: React.FC = () => {
                             onCryptoFileClear={handleCryptoFileClear}
                             onRetirementFileClear={handleRetirementFileClear}
                         />
-                         <div className="flex justify-center">
+                         {/* <div className="flex justify-center">
                             <button
                                 onClick={handleGetAdvice}
                                 disabled={isLoading || totalValue === 0}
@@ -152,7 +152,7 @@ const App: React.FC = () => {
                             >
                                 {isLoading ? 'Analyzing...' : 'Get Rebalancing Advice'}
                             </button>
-                        </div>
+                        </div> */}
                     </div>
 
                     <div className="space-y-8">
@@ -179,9 +179,9 @@ const App: React.FC = () => {
                             )}
                        </div>
                        
-                        {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
+                        {/* {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
                         
-                        <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} />
+                        <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} /> */}
                     </div>
                 </main>
             </div>
