@@ -4,6 +4,7 @@ import { Allocation, Holding, ReallocationAction } from './types';
 import { GoalSetter } from './components/GoalSetter';
 import { PortfolioInput } from './components/PortfolioInput';
 import { AllocationChart } from './components/AllocationChart';
+import { RebalanceTable } from './components/RebalanceTable';
 // import { Recommendations } from './components/Recommendations';
 // import { generateReallocationAdvice } from './services/geminiService';
 import { LogoIcon } from './components/IconComponents';
@@ -37,6 +38,37 @@ const App: React.FC = () => {
             retirement: Math.round((retirementValue / totalValue) * 100),
         };
     }, [stockValue, cryptoValue, retirementValue, totalValue]);
+
+    const rebalanceData = useMemo(() => {
+        if (totalValue === 0) {
+            return [];
+        }
+
+        const targetStockValue = totalValue * (targetAllocation.stock / 100);
+        const targetCryptoValue = totalValue * (targetAllocation.crypto / 100);
+        const targetRetirementValue = totalValue * (targetAllocation.retirement / 100);
+
+        return [
+            {
+                assetClass: 'Stock',
+                currentValue: stockValue,
+                targetValue: targetStockValue,
+                difference: targetStockValue - stockValue,
+            },
+            {
+                assetClass: 'Crypto',
+                currentValue: cryptoValue,
+                targetValue: targetCryptoValue,
+                difference: targetCryptoValue - cryptoValue,
+            },
+            {
+                assetClass: 'Retirement',
+                currentValue: retirementValue,
+                targetValue: targetRetirementValue,
+                difference: targetRetirementValue - retirementValue,
+            },
+        ];
+    }, [totalValue, stockValue, cryptoValue, retirementValue, targetAllocation]);
 
     const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
         setStockHoldings(newHoldings);
@@ -178,7 +210,7 @@ const App: React.FC = () => {
                                 </div>
                             )}
                        </div>
-                       
+                       <RebalanceTable data={rebalanceData} />
                         {/* {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
                         
                         <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} /> */}
