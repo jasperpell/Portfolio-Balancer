@@ -8,12 +8,13 @@ interface GoalSetterProps {
     setTargetAllocation: React.Dispatch<React.SetStateAction<Allocation>>;
 }
 
-type EditableAllocation = keyof Allocation | null;
+type AllocationAsset = keyof Allocation;
 
 export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTargetAllocation }) => {
-    const [activeSlider, setActiveSlider] = useState<EditableAllocation>(null);
+    const [activeSlider, setActiveSlider] = useState<AllocationAsset | null>(null);
+    const [lockedSliders, setLockedSliders] = useState<AllocationAsset[]>([]);
 
-    const handleInteractionStart = (asset: keyof Allocation) => {
+    const handleInteractionStart = (asset: AllocationAsset) => {
         setActiveSlider(asset);
     };
 
@@ -21,33 +22,63 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
         setActiveSlider(null);
     };
 
-    const handleAllocationChange = (asset: keyof Allocation, value: number) => {
-        // Clamp value between 0 and 100
+    const handleLockToggle = (asset: AllocationAsset) => {
+        setLockedSliders(prev => {
+            if (prev.includes(asset)) {
+                return prev.filter(a => a !== asset);
+            }
+            if (prev.length < 2) {
+                return [...prev, asset];
+            }
+            return prev;
+        });
+    };
+
+    const handleAllocationChange = (changedAsset: AllocationAsset, value: number) => {
         const newValue = Math.max(0, Math.min(100, value));
+        let newAllocation = { ...targetAllocation, [changedAsset]: newValue };
 
-        const otherAssetsTotal = 100 - newValue;
-        const oldOtherAssetsTotal = 100 - targetAllocation[asset];
+        const unlockedAssets = (Object.keys(newAllocation) as AllocationAsset[]).filter(
+            a => !lockedSliders.includes(a) && a !== changedAsset
+        );
+
+        const lockedAssets = (Object.keys(newAllocation) as AllocationAsset[]).filter(
+            a => lockedSliders.includes(a) && a !== changedAsset
+        );
+
+        let totalLockedValue = lockedAssets.reduce((acc, asset) => acc + newAllocation[asset], 0);
         
-        let newAllocation: Allocation = { ...targetAllocation, [asset]: newValue };
+        // When user is sliding, all other unlocked sliders should adjust
+        const assetsToAdjust = activeSlider ? unlockedAssets : unlockedAssets.filter(a => a !== changedAsset);
 
-        const otherAssets = (Object.keys(newAllocation) as (keyof Allocation)[]).filter(k => k !== asset);
+        if (assetsToAdjust.length > 0) {
+            let totalToDistribute = 100 - newValue - totalLockedValue;
+            let sumOfUnlocked = assetsToAdjust.reduce((acc, asset) => acc + targetAllocation[asset], 0);
 
-        if (oldOtherAssetsTotal > 0) {
-            const ratio1 = targetAllocation[otherAssets[0]] / oldOtherAssetsTotal;
-            newAllocation[otherAssets[0]] = Math.round(otherAssetsTotal * ratio1);
-            newAllocation[otherAssets[1]] = 100 - newValue - newAllocation[otherAssets[0]]; // The rest
-        } else { // Handle case where one asset was 100% or user types 100
-             newAllocation[otherAssets[0]] = Math.floor(otherAssetsTotal / 2);
-             newAllocation[otherAssets[1]] = Math.ceil(otherAssetsTotal / 2);
+            if (sumOfUnlocked === 0) {
+                // Distribute equally if ratios are 0
+                const equalShare = totalToDistribute / assetsToAdjust.length;
+                assetsToAdjust.forEach(asset => {
+                    newAllocation[asset] = Math.round(equalShare);
+                });
+            } else {
+                // Distribute proportionally
+                assetsToAdjust.forEach(asset => {
+                    const ratio = targetAllocation[asset] / sumOfUnlocked;
+                    newAllocation[asset] = Math.round(totalToDistribute * ratio);
+                });
+            }
         }
 
-        // Final check to ensure it adds to 100 due to rounding
-        const finalTotal = newAllocation.stock + newAllocation.crypto + newAllocation.retirement;
-        if (finalTotal !== 100) {
-            const diff = 100 - finalTotal;
-            // Adjust one of the other assets
-            const assetToAdjust = otherAssets.find(a => newAllocation[a] + diff >= 0) || asset;
-            newAllocation[assetToAdjust] += diff;
+        // Ensure total is 100 due to rounding
+        let currentTotal = Object.values(newAllocation).reduce((sum, val) => sum + val, 0);
+        const diff = 100 - currentTotal;
+
+        if (diff !== 0) {
+            const assetToAdjustForRounding = assetsToAdjust.length > 0 ? assetsToAdjust[0] : (unlockedAssets.length > 0 ? unlockedAssets[0] : changedAsset);
+            if (newAllocation[assetToAdjustForRounding] + diff >= 0) {
+              newAllocation[assetToAdjustForRounding] += diff;
+            }
         }
 
         setTargetAllocation(newAllocation);
@@ -65,7 +96,9 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onInputChange={(e) => handleAllocationChange('stock', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={StockIcon}
                     color="green"
-                    isLocked={activeSlider !== null && activeSlider !== 'stock'}
+                    isLocked={lockedSliders.includes('stock')}
+                    onLockToggle={() => handleLockToggle('stock')}
+                    isInteractive={activeSlider !== null && activeSlider !== 'stock'}
                     onInteractionStart={() => handleInteractionStart('stock')}
                     onInteractionEnd={handleInteractionEnd}
                 />
@@ -76,7 +109,9 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onInputChange={(e) => handleAllocationChange('crypto', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={CryptoIcon}
                     color="blue"
-                    isLocked={activeSlider !== null && activeSlider !== 'crypto'}
+                    isLocked={lockedSliders.includes('crypto')}
+                    onLockToggle={() => handleLockToggle('crypto')}
+                    isInteractive={activeSlider !== null && activeSlider !== 'crypto'}
                     onInteractionStart={() => handleInteractionStart('crypto')}
                     onInteractionEnd={handleInteractionEnd}
                 />
@@ -87,7 +122,9 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onInputChange={(e) => handleAllocationChange('retirement', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={RetirementIcon}
                     color="purple"
-                    isLocked={activeSlider !== null && activeSlider !== 'retirement'}
+                    isLocked={lockedSliders.includes('retirement')}
+                    onLockToggle={() => handleLockToggle('retirement')}
+                    isInteractive={activeSlider !== null && activeSlider !== 'retirement'}
                     onInteractionStart={() => handleInteractionStart('retirement')}
                     onInteractionEnd={handleInteractionEnd}
                 />
