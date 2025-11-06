@@ -142,7 +142,7 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
 
                 <div className="flex items-center space-x-2">
                     <label htmlFor="total-value-input" className="text-sm font-medium text-gray-400">
-                        Total Value
+                        Custom Value
                     </label>
                     <input
                         id="total-value-input"
@@ -151,7 +151,7 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
                         onChange={(e) => onCustomTotalValueChange(e.target.value)}
                         disabled={!!(stockFileName && cryptoFileName && retirementFileName)}
                         className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 disabled:opacity-50 text-sm"
-                        placeholder="e.g., 100000"
+                        placeholder="$0"
                     />
                 </div>
             </div>
