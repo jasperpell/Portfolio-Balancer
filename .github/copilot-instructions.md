@@ -1,2 +1,2 @@
 # Portfolio Rebalancer - AI Coding Instructions
-Generate a commit message for your changes.
+After making any code changes, always provide a commit message following conventional commit format.
