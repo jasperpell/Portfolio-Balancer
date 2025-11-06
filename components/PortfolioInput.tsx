@@ -146,9 +146,12 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
                     </label>
                     <input
                         id="total-value-input"
-                        type="number"
-                        value={customTotalValue}
-                        onChange={(e) => onCustomTotalValueChange(e.target.value)}
+                        type="text"
+                        value={customTotalValue ? `$${customTotalValue}` : ''}
+                        onChange={(e) => {
+                            const value = e.target.value.replace(/[^0-9.]/g, '');
+                            onCustomTotalValueChange(value);
+                        }}
                         disabled={!!(stockFileName && cryptoFileName && retirementFileName)}
                         className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 disabled:opacity-50 text-sm"
                         placeholder="$0"
