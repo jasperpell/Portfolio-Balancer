@@ -82,102 +82,67 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
     };
 
     return (
-        <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
-            <h2 className="text-xl font-bold mb-1 text-gray-300">Input Your Portfolio</h2>
-            <p className="text-sm text-gray-500 mb-6">Upload stock/crypto holdings and enter other asset values.</p>
-
-            {csvError && <p className="text-red-400 text-sm mb-4 text-center bg-red-900/30 p-2 rounded-md">{csvError}</p>}
+        <div className="bg-gray-800/50 p-4 rounded-lg">
+            {csvError && <p className="w-full text-red-400 text-sm mb-3 text-center bg-red-900/30 p-2 rounded-md">{csvError}</p>}
             
-            <div className="space-y-4">
-                <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Stock Holdings (CSV)</label>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+                {/* Stock Holdings */}
+                <div className="flex items-center space-x-2">
+                    <label className="text-sm font-medium text-gray-400">Stocks</label>
                     {stockFileName ? (
-                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
-                            <div className="flex items-center space-x-3 overflow-hidden">
-                                <FileIcon />
-                                <span className="font-medium text-gray-300 truncate" title={stockFileName}>{stockFileName}</span>
-                            </div>
-                            <button 
-                                onClick={onStockFileClear} 
-                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
-                                aria-label="Remove stock file"
-                            >
-                                <CloseIcon />
-                            </button>
+                        <div className="flex items-center justify-between h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md text-sm">
+                            <FileIcon className="h-4 w-4 mr-2" />
+                            <span className="font-medium text-gray-300 truncate max-w-[100px]" title={stockFileName}>{stockFileName}</span>
+                            <button onClick={onStockFileClear} className="ml-2 text-gray-400 hover:text-white"><CloseIcon className="h-4 w-4" /></button>
                         </div>
                     ) : (
-                        <label htmlFor="stock-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
-                            <span className="flex items-center space-x-2">
-                                <UploadIcon />
-                                <span className="font-medium text-gray-400">
-                                    Drop file or click to upload
-                                </span>
-                            </span>
+                        <label htmlFor="stock-file-upload" className="flex items-center justify-center h-10 px-3 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md cursor-pointer hover:border-gray-500">
+                            <UploadIcon className="h-4 w-4 mr-2" />
+                            <span className="text-sm font-medium text-gray-400">Upload</span>
                             <input id="stock-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onStockFileUpload)} className="hidden" />
                         </label>
                     )}
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Crypto Holdings (CSV)</label>
+                {/* Crypto Holdings */}
+                <div className="flex items-center space-x-2">
+                    <label className="text-sm font-medium text-gray-400">Crypto</label>
                     {cryptoFileName ? (
-                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
-                            <div className="flex items-center space-x-3 overflow-hidden">
-                                <FileIcon />
-                                <span className="font-medium text-gray-300 truncate" title={cryptoFileName}>{cryptoFileName}</span>
-                            </div>
-                            <button 
-                                onClick={onCryptoFileClear} 
-                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
-                                aria-label="Remove crypto file"
-                            >
-                                <CloseIcon />
-                            </button>
+                        <div className="flex items-center justify-between h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md text-sm">
+                            <FileIcon className="h-4 w-4 mr-2" />
+                            <span className="font-medium text-gray-300 truncate max-w-[100px]" title={cryptoFileName}>{cryptoFileName}</span>
+                            <button onClick={onCryptoFileClear} className="ml-2 text-gray-400 hover:text-white"><CloseIcon className="h-4 w-4" /></button>
                         </div>
                     ) : (
-                        <label htmlFor="crypto-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
-                            <span className="flex items-center space-x-2">
-                                <UploadIcon />
-                                <span className="font-medium text-gray-400">
-                                    Drop file or click to upload
-                                </span>
-                            </span>
+                        <label htmlFor="crypto-file-upload" className="flex items-center justify-center h-10 px-3 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md cursor-pointer hover:border-gray-500">
+                            <UploadIcon className="h-4 w-4 mr-2" />
+                            <span className="text-sm font-medium text-gray-400">Upload</span>
                             <input id="crypto-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onCryptoFileUpload)} className="hidden" />
                         </label>
                     )}
                 </div>
 
-                 <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">Retirement Holdings (CSV)</label>
+                {/* Retirement Holdings */}
+                <div className="flex items-center space-x-2">
+                    <label className="text-sm font-medium text-gray-400">Retirement</label>
                     {retirementFileName ? (
-                         <div className="flex items-center justify-between w-full h-24 px-4 bg-gray-700/50 border-2 border-gray-600 rounded-md">
-                            <div className="flex items-center space-x-3 overflow-hidden">
-                                <FileIcon />
-                                <span className="font-medium text-gray-300 truncate" title={retirementFileName}>{retirementFileName}</span>
-                            </div>
-                            <button 
-                                onClick={onRetirementFileClear} 
-                                className="flex-shrink-0 text-gray-400 hover:text-white p-1 rounded-full hover:bg-gray-600 transition-colors"
-                                aria-label="Remove retirement file"
-                            >
-                                <CloseIcon />
-                            </button>
+                        <div className="flex items-center justify-between h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md text-sm">
+                            <FileIcon className="h-4 w-4 mr-2" />
+                            <span className="font-medium text-gray-300 truncate max-w-[100px]" title={retirementFileName}>{retirementFileName}</span>
+                            <button onClick={onRetirementFileClear} className="ml-2 text-gray-400 hover:text-white"><CloseIcon className="h-4 w-4" /></button>
                         </div>
                     ) : (
-                        <label htmlFor="retirement-file-upload" className="flex items-center justify-center w-full h-24 px-4 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md appearance-none cursor-pointer hover:border-gray-500 focus:outline-none">
-                            <span className="flex items-center space-x-2">
-                                <UploadIcon />
-                                <span className="font-medium text-gray-400">
-                                    Drop file or click to upload
-                                </span>
-                            </span>
+                        <label htmlFor="retirement-file-upload" className="flex items-center justify-center h-10 px-3 transition bg-gray-700/50 border-2 border-gray-600 border-dashed rounded-md cursor-pointer hover:border-gray-500">
+                            <UploadIcon className="h-4 w-4 mr-2" />
+                            <span className="text-sm font-medium text-gray-400">Upload</span>
                             <input id="retirement-file-upload" type="file" accept=".csv" onChange={(e) => handleFileChange(e, onRetirementFileUpload)} className="hidden" />
                         </label>
                     )}
                 </div>
-                <div>
-                    <label htmlFor="total-value-input" className="block text-sm font-medium text-gray-400 mb-2">
-                        Or Enter Total Portfolio Value
+
+                <div className="flex items-center space-x-2">
+                    <label htmlFor="total-value-input" className="text-sm font-medium text-gray-400">
+                        Total Value
                     </label>
                     <input
                         id="total-value-input"
@@ -185,7 +150,7 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
                         value={customTotalValue}
                         onChange={(e) => onCustomTotalValueChange(e.target.value)}
                         disabled={!!(stockFileName && cryptoFileName && retirementFileName)}
-                        className="w-full px-4 py-2 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 disabled:opacity-50"
+                        className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 disabled:opacity-50 text-sm"
                         placeholder="e.g., 100000"
                     />
                 </div>
