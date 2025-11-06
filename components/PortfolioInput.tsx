@@ -81,10 +81,11 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
         }
     };
 
+    const allFilesUploaded = !!(stockFileName && cryptoFileName && retirementFileName);
+
     return (
         <div className="bg-gray-800/50 p-4 rounded-lg">
             {csvError && <p className="w-full text-red-400 text-sm mb-3 text-center bg-red-900/30 p-2 rounded-md">{csvError}</p>}
-            
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
                 {/* Stock Holdings */}
                 <div className="flex items-center space-x-2">
@@ -140,23 +141,25 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
                     )}
                 </div>
 
-                <div className="flex items-center space-x-2">
-                    <label htmlFor="total-value-input" className="text-sm font-medium text-gray-400">
-                        Custom Value
-                    </label>
-                    <input
-                        id="total-value-input"
-                        type="text"
-                        value={customTotalValue ? `$${customTotalValue}` : ''}
-                        onChange={(e) => {
-                            const value = e.target.value.replace(/[^0-9.]/g, '');
-                            onCustomTotalValueChange(value);
-                        }}
-                        disabled={!!(stockFileName && cryptoFileName && retirementFileName)}
-                        className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 disabled:opacity-50 text-sm"
-                        placeholder="$0"
-                    />
-                </div>
+                {/* Hide custom value field if all files uploaded */}
+                {!allFilesUploaded && (
+                    <div className="flex items-center space-x-2">
+                        <label htmlFor="total-value-input" className="text-sm font-medium text-gray-400">
+                            Custom Value
+                        </label>
+                        <input
+                            id="total-value-input"
+                            type="text"
+                            value={customTotalValue ? `$${customTotalValue}` : ''}
+                            onChange={(e) => {
+                                const value = e.target.value.replace(/[^0-9.]/g, '');
+                                onCustomTotalValueChange(value);
+                            }}
+                            className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 text-sm"
+                            placeholder="$0"
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );
