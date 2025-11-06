@@ -212,22 +212,25 @@ const App: React.FC = () => {
                     </div>
                 </header>
 
+                <div className="mb-8">
+                    <PortfolioInput
+                        stockFileName={stockFileName}
+                        cryptoFileName={cryptoFileName}
+                        retirementFileName={retirementFileName}
+                        onStockFileUpload={handleStockFileUpload}
+                        onCryptoFileUpload={handleCryptoFileUpload}
+                        onRetirementFileUpload={handleRetirementFileUpload}
+                        onStockFileClear={handleStockFileClear}
+                        onCryptoFileClear={handleCryptoFileClear}
+                        onRetirementFileClear={handleRetirementFileClear}
+                        customTotalValue={customTotalValue}
+                        onCustomTotalValueChange={handleCustomTotalValueChange}
+                    />
+                </div>
+
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
-                        <PortfolioInput 
-                            stockFileName={stockFileName}
-                            cryptoFileName={cryptoFileName}
-                            retirementFileName={retirementFileName}
-                            onStockFileUpload={handleStockFileUpload}
-                            onCryptoFileUpload={handleCryptoFileUpload}
-                            onRetirementFileUpload={handleRetirementFileUpload}
-                            onStockFileClear={handleStockFileClear} 
-                            onCryptoFileClear={handleCryptoFileClear}
-                            onRetirementFileClear={handleRetirementFileClear}
-                            customTotalValue={customTotalValue}
-                            onCustomTotalValueChange={handleCustomTotalValueChange}
-                        />
                          {/* <div className="flex justify-center">
                             <button
                                 onClick={handleGetAdvice}
