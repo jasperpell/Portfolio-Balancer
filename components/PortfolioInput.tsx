@@ -40,7 +40,7 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
             reader.onload = (e) => {
                 const text = e.target?.result as string;
                 try {
-                    const lines = text.split('\n').filter(line => line.trim() !== '');
+                    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
                     if (lines.length < 2) {
                         throw new Error('CSV is empty or has only a header row.');
                     }

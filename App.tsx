@@ -23,26 +23,58 @@ const App: React.FC = () => {
     // const [isLoading, setIsLoading] = useState<boolean>(false);
     // const [error, setError] = useState<string | null>(null);
 
-    const stockValue = useMemo(() => stockHoldings.reduce((acc, h) => acc + h.equity, 0), [stockHoldings]);
-    const cryptoValue = useMemo(() => cryptoHoldings.reduce((acc, h) => acc + h.equity, 0), [cryptoHoldings]);
-    const retirementValue = useMemo(() => retirementHoldings.reduce((acc, h) => acc + h.equity, 0), [retirementHoldings]);
+    const { stockValue, cryptoValue, retirementValue, totalValue } = useMemo(() => {
+        let stock = stockHoldings.reduce((acc, h) => acc + h.equity, 0);
+        let crypto = cryptoHoldings.reduce((acc, h) => acc + h.equity, 0);
+        let retirement = retirementHoldings.reduce((acc, h) => acc + h.equity, 0);
 
-    const csvTotalValue = useMemo(() => stockValue + cryptoValue + retirementValue, [stockValue, cryptoValue, retirementValue]);
-    const totalValue = useMemo(() => {
+        const csvSum = stock + crypto + retirement;
         const customValue = parseFloat(customTotalValue);
-        return !isNaN(customValue) && customValue > 0 ? customValue : csvTotalValue;
-    }, [csvTotalValue, customTotalValue]);
+        const hasCustomValue = !isNaN(customValue) && customValue > 0;
+
+        let finalTotal = csvSum;
+
+        if (hasCustomValue && customValue > csvSum) {
+            finalTotal = customValue;
+            const remainingValue = customValue - csvSum;
+
+            const emptyCategories: (keyof Allocation)[] = [];
+            if (stockHoldings.length === 0) emptyCategories.push('stock');
+            if (cryptoHoldings.length === 0) emptyCategories.push('crypto');
+            if (retirementHoldings.length === 0) emptyCategories.push('retirement');
+
+            if (emptyCategories.length > 0) {
+                const totalTargetForEmpty = emptyCategories.reduce((acc, cat) => acc + targetAllocation[cat], 0);
+
+                if (totalTargetForEmpty > 0) {
+                    emptyCategories.forEach(cat => {
+                        const share = remainingValue * (targetAllocation[cat] / totalTargetForEmpty);
+                        if (cat === 'stock') stock += share;
+                        if (cat === 'crypto') crypto += share;
+                        if (cat === 'retirement') retirement += share;
+                    });
+                }
+            }
+        }
+        return {
+            stockValue: stock,
+            cryptoValue: crypto,
+            retirementValue: retirement,
+            totalValue: finalTotal
+        };
+    }, [stockHoldings, cryptoHoldings, retirementHoldings, customTotalValue, targetAllocation]);
 
     const currentAllocation = useMemo<Allocation>(() => {
-        if (totalValue === 0) {
+        const currentTotal = stockValue + cryptoValue + retirementValue;
+        if (currentTotal === 0) {
             return { stock: 0, crypto: 0, retirement: 0 };
         }
         return {
-            stock: Math.round((stockValue / totalValue) * 100),
-            crypto: Math.round((cryptoValue / totalValue) * 100),
-            retirement: Math.round((retirementValue / totalValue) * 100),
+            stock: Math.round((stockValue / currentTotal) * 100),
+            crypto: Math.round((cryptoValue / currentTotal) * 100),
+            retirement: Math.round((retirementValue / currentTotal) * 100),
         };
-    }, [stockValue, cryptoValue, retirementValue, totalValue]);
+    }, [stockValue, cryptoValue, retirementValue]);
 
     const rebalanceData = useMemo(() => {
         if (totalValue === 0) {
