@@ -17,6 +17,7 @@ const App: React.FC = () => {
     const [stockFileName, setStockFileName] = useState<string>('');
     const [cryptoFileName, setCryptoFileName] = useState<string>('');
     const [retirementFileName, setRetirementFileName] = useState<string>('');
+    const [customTotalValue, setCustomTotalValue] = useState<string>('');
     // const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
     // const [summary, setSummary] = useState<string>('');
     // const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -26,7 +27,11 @@ const App: React.FC = () => {
     const cryptoValue = useMemo(() => cryptoHoldings.reduce((acc, h) => acc + h.equity, 0), [cryptoHoldings]);
     const retirementValue = useMemo(() => retirementHoldings.reduce((acc, h) => acc + h.equity, 0), [retirementHoldings]);
 
-    const totalValue = useMemo(() => stockValue + cryptoValue + retirementValue, [stockValue, cryptoValue, retirementValue]);
+    const csvTotalValue = useMemo(() => stockValue + cryptoValue + retirementValue, [stockValue, cryptoValue, retirementValue]);
+    const totalValue = useMemo(() => {
+        const customValue = parseFloat(customTotalValue);
+        return !isNaN(customValue) && customValue > 0 ? customValue : csvTotalValue;
+    }, [csvTotalValue, customTotalValue]);
 
     const currentAllocation = useMemo<Allocation>(() => {
         if (totalValue === 0) {
@@ -73,6 +78,9 @@ const App: React.FC = () => {
     const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
         setStockHoldings(newHoldings);
         setStockFileName(name);
+        if (cryptoFileName && retirementFileName) {
+            setCustomTotalValue('');
+        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -81,6 +89,9 @@ const App: React.FC = () => {
     const handleCryptoFileUpload = (newHoldings: Holding[], name: string) => {
         setCryptoHoldings(newHoldings);
         setCryptoFileName(name);
+        if (stockFileName && retirementFileName) {
+            setCustomTotalValue('');
+        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -89,6 +100,9 @@ const App: React.FC = () => {
     const handleRetirementFileUpload = (newHoldings: Holding[], name: string) => {
         setRetirementHoldings(newHoldings);
         setRetirementFileName(name);
+        if (stockFileName && cryptoFileName) {
+            setCustomTotalValue('');
+        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -116,6 +130,10 @@ const App: React.FC = () => {
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
+    };
+
+    const handleCustomTotalValueChange = (value: string) => {
+        setCustomTotalValue(value);
     };
 
     /* const handleGetAdvice = useCallback(async () => {
@@ -175,6 +193,8 @@ const App: React.FC = () => {
                             onStockFileClear={handleStockFileClear} 
                             onCryptoFileClear={handleCryptoFileClear}
                             onRetirementFileClear={handleRetirementFileClear}
+                            customTotalValue={customTotalValue}
+                            onCustomTotalValueChange={handleCustomTotalValueChange}
                         />
                          {/* <div className="flex justify-center">
                             <button
