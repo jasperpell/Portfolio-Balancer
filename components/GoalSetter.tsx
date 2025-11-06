@@ -27,7 +27,9 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
     };
 
     const handleAllocationChange = (changedAsset: AllocationAsset, value: number) => {
-        const newValue = Math.max(0, Math.min(100, value));
+        const lockedValue = lockedSlider ? targetAllocation[lockedSlider] : 0;
+        const maxValue = (lockedSlider && lockedSlider !== changedAsset) ? 100 - lockedValue : 100;
+        const newValue = Math.max(0, Math.min(value, maxValue));
         let newAllocation = { ...targetAllocation, [changedAsset]: newValue };
 
         const otherAssets = (Object.keys(newAllocation) as AllocationAsset[]).filter(a => a !== changedAsset);
