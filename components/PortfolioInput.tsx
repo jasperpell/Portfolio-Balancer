@@ -83,7 +83,7 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
 
     return (
         <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
-            <h2 className="text-xl font-bold mb-1 text-gray-300">2. Input Your Portfolio</h2>
+            <h2 className="text-xl font-bold mb-1 text-gray-300">Input Your Portfolio</h2>
             <p className="text-sm text-gray-500 mb-6">Upload stock/crypto holdings and enter other asset values.</p>
 
             {csvError && <p className="text-red-400 text-sm mb-4 text-center bg-red-900/30 p-2 rounded-md">{csvError}</p>}

@@ -77,7 +77,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
 
     return (
         <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
-            <h2 className="text-xl font-bold mb-1 text-gray-300">1. Set Your Goals</h2>
+            <h2 className="text-xl font-bold mb-1 text-gray-300">Set Your Goals</h2>
             <p className="text-sm text-gray-500 mb-6">Define your ideal investment mix.</p>
             <div className="space-y-6">
                 <AllocationSlider
