@@ -76,8 +76,10 @@ const App: React.FC = () => {
         };
     }, [stockValue, cryptoValue, retirementValue]);
 
+    const uploadedFilesCount = [stockFileName, cryptoFileName, retirementFileName].filter(Boolean).length;
+    const enoughFilesUploaded = uploadedFilesCount >= 2;
     const rebalanceData = useMemo(() => {
-        if (totalValue === 0) {
+        if (totalValue === 0 || !enoughFilesUploaded) {
             return [];
         }
 
@@ -105,7 +107,7 @@ const App: React.FC = () => {
                 difference: targetRetirementValue - retirementValue,
             },
         ];
-    }, [totalValue, stockValue, cryptoValue, retirementValue, targetAllocation]);
+    }, [totalValue, stockValue, cryptoValue, retirementValue, targetAllocation, enoughFilesUploaded]);
 
     const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
         setStockHoldings(newHoldings);
@@ -259,7 +261,7 @@ const App: React.FC = () => {
                                </div>
                            </div>
                        )}
-                       <RebalanceTable data={rebalanceData} />
+                       {enoughFilesUploaded && totalValue > 0 && <RebalanceTable data={rebalanceData} />}
                         {/* {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
                         
                         <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} /> */}
