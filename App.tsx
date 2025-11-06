@@ -208,28 +208,22 @@ const App: React.FC = () => {
                     </div>
 
                     <div className="space-y-8">
-                       <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
-                           <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Portfolio Overview</h2>
-                            {totalValue > 0 ? (
-                                <>
-                                 <p className="text-center text-3xl font-mono mb-6 tracking-wider">${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                      <h3 className="text-lg font-semibold text-center mb-2 text-green-400">Current Allocation</h3>
-                                      <AllocationChart allocation={currentAllocation} />
-                                    </div>
-                                    <div>
-                                      <h3 className="text-lg font-semibold text-center mb-2 text-blue-400">Target Allocation</h3>
-                                      <AllocationChart allocation={targetAllocation} />
-                                    </div>
-                                 </div>
-                                </>
-                            ) : (
-                                <div className="text-center py-12 text-gray-500">
-                                    <p>Your portfolio analysis will appear here.</p>
-                                </div>
-                            )}
-                       </div>
+                       {totalValue > 0 && (
+                           <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
+                               <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Portfolio Overview</h2>
+                               <p className="text-center text-3xl font-mono mb-6 tracking-wider">${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                   <div>
+                                       <h3 className="text-lg font-semibold text-center mb-2 text-green-400">Current Allocation</h3>
+                                       <AllocationChart allocation={currentAllocation} />
+                                   </div>
+                                   <div>
+                                       <h3 className="text-lg font-semibold text-center mb-2 text-blue-400">Target Allocation</h3>
+                                       <AllocationChart allocation={targetAllocation} />
+                                   </div>
+                               </div>
+                           </div>
+                       )}
                        <RebalanceTable data={rebalanceData} />
                         {/* {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
                         
