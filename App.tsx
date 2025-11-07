@@ -5,6 +5,7 @@ import { GoalSetter } from './components/GoalSetter';
 import { PortfolioInput } from './components/PortfolioInput';
 import { AllocationChart } from './components/AllocationChart';
 import { RebalanceTable } from './components/RebalanceTable';
+import { AccountValues } from './components/AccountValues';
 // import { Recommendations } from './components/Recommendations';
 // import { generateReallocationAdvice } from './services/geminiService';
 import { LogoIcon } from './components/IconComponents';
@@ -17,52 +18,42 @@ const App: React.FC = () => {
     const [stockFileName, setStockFileName] = useState<string>('');
     const [cryptoFileName, setCryptoFileName] = useState<string>('');
     const [retirementFileName, setRetirementFileName] = useState<string>('');
-    const [customTotalValue, setCustomTotalValue] = useState<string>('');
+    const [manualStockValue, setManualStockValue] = useState<string>('');
+    const [manualCryptoValue, setManualCryptoValue] = useState<string>('');
+    const [manualRetirementValue, setManualRetirementValue] = useState<string>('');
     // const [recommendations, setRecommendations] = useState<ReallocationAction[]>([]);
     // const [summary, setSummary] = useState<string>('');
     // const [isLoading, setIsLoading] = useState<boolean>(false);
     // const [error, setError] = useState<string | null>(null);
 
+    const uploadedFilesCount = [stockFileName, cryptoFileName, retirementFileName].filter(Boolean).length;
+
     const { stockValue, cryptoValue, retirementValue, totalValue } = useMemo(() => {
-        let stock = stockHoldings.reduce((acc, h) => acc + h.equity, 0);
-        let crypto = cryptoHoldings.reduce((acc, h) => acc + h.equity, 0);
-        let retirement = retirementHoldings.reduce((acc, h) => acc + h.equity, 0);
+        let stockVal = stockHoldings.reduce((acc, h) => acc + h.equity, 0);
+        let cryptoVal = cryptoHoldings.reduce((acc, h) => acc + h.equity, 0);
+        let retirementVal = retirementHoldings.reduce((acc, h) => acc + h.equity, 0);
 
-        const csvSum = stock + crypto + retirement;
-        const customValue = parseFloat(customTotalValue);
-        const hasCustomValue = !isNaN(customValue) && customValue > 0;
-
-        let finalTotal = csvSum;
-
-        if (hasCustomValue && customValue > csvSum) {
-            finalTotal = customValue;
-            const remainingValue = customValue - csvSum;
-
-            const emptyCategories: (keyof Allocation)[] = [];
-            if (stockHoldings.length === 0) emptyCategories.push('stock');
-            if (cryptoHoldings.length === 0) emptyCategories.push('crypto');
-            if (retirementHoldings.length === 0) emptyCategories.push('retirement');
-
-            if (emptyCategories.length > 0) {
-                const totalTargetForEmpty = emptyCategories.reduce((acc, cat) => acc + targetAllocation[cat], 0);
-
-                if (totalTargetForEmpty > 0) {
-                    emptyCategories.forEach(cat => {
-                        const share = remainingValue * (targetAllocation[cat] / totalTargetForEmpty);
-                        if (cat === 'stock') stock += share;
-                        if (cat === 'crypto') crypto += share;
-                        if (cat === 'retirement') retirement += share;
-                    });
-                }
+        if (uploadedFilesCount < 2) {
+            if (stockHoldings.length === 0) {
+                stockVal = parseFloat(manualStockValue) || 0;
+            }
+            if (cryptoHoldings.length === 0) {
+                cryptoVal = parseFloat(manualCryptoValue) || 0;
+            }
+            if (retirementHoldings.length === 0) {
+                retirementVal = parseFloat(manualRetirementValue) || 0;
             }
         }
+
+        const finalTotal = stockVal + cryptoVal + retirementVal;
+
         return {
-            stockValue: stock,
-            cryptoValue: crypto,
-            retirementValue: retirement,
+            stockValue: stockVal,
+            cryptoValue: cryptoVal,
+            retirementValue: retirementVal,
             totalValue: finalTotal
         };
-    }, [stockHoldings, cryptoHoldings, retirementHoldings, customTotalValue, targetAllocation]);
+    }, [stockHoldings, cryptoHoldings, retirementHoldings, manualStockValue, manualCryptoValue, manualRetirementValue, uploadedFilesCount]);
 
     const currentAllocation = useMemo<Allocation>(() => {
         const currentTotal = stockValue + cryptoValue + retirementValue;
@@ -76,7 +67,6 @@ const App: React.FC = () => {
         };
     }, [stockValue, cryptoValue, retirementValue]);
 
-    const uploadedFilesCount = [stockFileName, cryptoFileName, retirementFileName].filter(Boolean).length;
     const enoughFilesUploaded = uploadedFilesCount >= 2;
     const rebalanceData = useMemo(() => {
         if (totalValue === 0 || !enoughFilesUploaded) {
@@ -112,9 +102,6 @@ const App: React.FC = () => {
     const handleStockFileUpload = (newHoldings: Holding[], name: string) => {
         setStockHoldings(newHoldings);
         setStockFileName(name);
-        if (cryptoFileName && retirementFileName) {
-            setCustomTotalValue('');
-        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -123,9 +110,6 @@ const App: React.FC = () => {
     const handleCryptoFileUpload = (newHoldings: Holding[], name: string) => {
         setCryptoHoldings(newHoldings);
         setCryptoFileName(name);
-        if (stockFileName && retirementFileName) {
-            setCustomTotalValue('');
-        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -134,9 +118,6 @@ const App: React.FC = () => {
     const handleRetirementFileUpload = (newHoldings: Holding[], name: string) => {
         setRetirementHoldings(newHoldings);
         setRetirementFileName(name);
-        if (stockFileName && cryptoFileName) {
-            setCustomTotalValue('');
-        }
         // setRecommendations([]);
         // setSummary('');
         // setError(null);
@@ -166,9 +147,9 @@ const App: React.FC = () => {
         // setError(null);
     };
 
-    const handleCustomTotalValueChange = (value: string) => {
-        setCustomTotalValue(value);
-    };
+    const handleManualStockValueChange = (value: string) => setManualStockValue(value);
+    const handleManualCryptoValueChange = (value: string) => setManualCryptoValue(value);
+    const handleManualRetirementValueChange = (value: string) => setManualRetirementValue(value);
 
     /* const handleGetAdvice = useCallback(async () => {
         if (totalValue === 0) {
@@ -225,14 +206,27 @@ const App: React.FC = () => {
                         onStockFileClear={handleStockFileClear}
                         onCryptoFileClear={handleCryptoFileClear}
                         onRetirementFileClear={handleRetirementFileClear}
-                        customTotalValue={customTotalValue}
-                        onCustomTotalValueChange={handleCustomTotalValueChange}
                     />
                 </div>
 
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
+                        <AccountValues
+                            stockValue={stockValue}
+                            cryptoValue={cryptoValue}
+                            retirementValue={retirementValue}
+                            manualStockValue={manualStockValue}
+                            manualCryptoValue={manualCryptoValue}
+                            manualRetirementValue={manualRetirementValue}
+                            onStockValueChange={handleManualStockValueChange}
+                            onCryptoValueChange={handleManualCryptoValueChange}
+                            onRetirementValueChange={handleManualRetirementValueChange}
+                            filesUploadedCount={uploadedFilesCount}
+                            stockFileName={stockFileName}
+                            cryptoFileName={cryptoFileName}
+                            retirementFileName={retirementFileName}
+                        />
                          {/* <div className="flex justify-center">
                             <button
                                 onClick={handleGetAdvice}

@@ -13,8 +13,6 @@ interface PortfolioInputProps {
     onStockFileClear: () => void;
     onCryptoFileClear: () => void;
     onRetirementFileClear: () => void;
-    customTotalValue: string;
-    onCustomTotalValueChange: (value: string) => void;
 }
 
 export const PortfolioInput: React.FC<PortfolioInputProps> = ({ 
@@ -27,8 +25,6 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
     onStockFileClear,
     onCryptoFileClear,
     onRetirementFileClear,
-    customTotalValue,
-    onCustomTotalValueChange,
 }) => {
     const [csvError, setCsvError] = useState<string | null>(null);
 
@@ -141,25 +137,6 @@ export const PortfolioInput: React.FC<PortfolioInputProps> = ({
                     )}
                 </div>
 
-                {/* Hide custom value field if all files uploaded */}
-                {!allFilesUploaded && (
-                    <div className="flex items-center space-x-2">
-                        <label htmlFor="total-value-input" className="text-sm font-medium text-gray-400">
-                            Custom Value
-                        </label>
-                        <input
-                            id="total-value-input"
-                            type="text"
-                            value={customTotalValue ? `$${customTotalValue}` : ''}
-                            onChange={(e) => {
-                                const value = e.target.value.replace(/[^0-9.]/g, '');
-                                onCustomTotalValueChange(value);
-                            }}
-                            className="w-36 h-10 px-3 bg-gray-700/50 border-2 border-gray-600 rounded-md focus:outline-none focus:border-blue-500 text-sm"
-                            placeholder="$0"
-                        />
-                    </div>
-                )}
             </div>
         </div>
     );
