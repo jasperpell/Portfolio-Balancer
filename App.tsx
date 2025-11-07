@@ -5,6 +5,7 @@ import { GoalSetter } from './components/GoalSetter';
 import { PortfolioInput } from './components/PortfolioInput';
 import { AllocationChart } from './components/AllocationChart';
 import { RebalanceTable } from './components/RebalanceTable';
+import { SharedLegend } from './components/SharedLegend';
 // import { Recommendations } from './components/Recommendations';
 // import { generateReallocationAdvice } from './services/geminiService';
 import { LogoIcon } from './components/IconComponents';
@@ -249,14 +250,15 @@ const App: React.FC = () => {
                            <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
                                <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Portfolio Overview</h2>
                                <p className="text-center text-3xl font-mono mb-6 tracking-wider">${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                               <SharedLegend />
+                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                                    <div>
                                        <h3 className="text-lg font-semibold text-center mb-2 text-green-400">Current Allocation</h3>
-                                       <AllocationChart allocation={currentAllocation} />
+                                       <AllocationChart allocation={currentAllocation} title="Current" />
                                    </div>
                                    <div>
                                        <h3 className="text-lg font-semibold text-center mb-2 text-blue-400">Target Allocation</h3>
-                                       <AllocationChart allocation={targetAllocation} />
+                                       <AllocationChart allocation={targetAllocation} title="Target" />
                                    </div>
                                </div>
                            </div>

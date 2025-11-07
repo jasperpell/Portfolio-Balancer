@@ -4,6 +4,7 @@ import { Allocation } from '../types';
 
 interface AllocationChartProps {
     allocation: Allocation;
+    title: string;
 }
 
 const COLORS = {
@@ -50,7 +51,7 @@ const DonutSegment: React.FC<{
 };
 
 
-export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation }) => {
+export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, title }) => {
     const [hovered, setHovered] = useState<string | null>(null);
     const data = [
         { name: 'Stocks', value: allocation.stock, color: COLORS.stock },
@@ -99,18 +100,10 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation }) 
                             <div style={{ fontSize: '0.875rem', color: hoveredData.color }}>{hoveredData.name}</div>
                         </>
                     ) : (
-                        <div style={{ fontSize: '1rem', color: '#9ca3af' }}>Hover for details</div>
+                        <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#d1d5db' }}>{title}</div>
                     )}
                 </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
-                 {data.map(({ name, color, value }) => (
-                     <div key={name} style={{ display: 'flex', alignItems: 'center' }}>
-                         <div style={{ width: 12, height: 12, backgroundColor: color, borderRadius: '50%', marginRight: 8 }}></div>
-                         <span>{name} ({value}%)</span>
-                     </div>
-                 ))}
-             </div>
         </div>
     );
 };
