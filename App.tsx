@@ -209,10 +209,21 @@ const App: React.FC = () => {
                         onRetirementFileClear={handleRetirementFileClear}
                     />
                 </div>
-
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
+                         {/* <div className="flex justify-center">
+                            <button
+                                onClick={handleGetAdvice}
+                                disabled={isLoading || totalValue === 0}
+                                className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold rounded-lg shadow-lg transition-transform transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
+                            >
+                                {isLoading ? 'Analyzing...' : 'Get Rebalancing Advice'}
+                            </button>
+                        </div> */}
+                    </div>
+
+                    <div className="space-y-8">
                         <AccountValues
                             stockValue={stockValue}
                             cryptoValue={cryptoValue}
@@ -228,18 +239,6 @@ const App: React.FC = () => {
                             cryptoFileName={cryptoFileName}
                             retirementFileName={retirementFileName}
                         />
-                         {/* <div className="flex justify-center">
-                            <button
-                                onClick={handleGetAdvice}
-                                disabled={isLoading || totalValue === 0}
-                                className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold rounded-lg shadow-lg transition-transform transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
-                            >
-                                {isLoading ? 'Analyzing...' : 'Get Rebalancing Advice'}
-                            </button>
-                        </div> */}
-                    </div>
-
-                    <div className="space-y-8">
                        {totalValue > 0 && (
                            <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
                                <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Portfolio Overview</h2>
