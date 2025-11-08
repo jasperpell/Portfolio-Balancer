@@ -212,6 +212,12 @@ const App: React.FC = () => {
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
+                        {/* Rebalancing actions shown as a separate card beneath the goals card */}
+                        {enoughFilesUploaded && totalValue > 0 && (
+                            <div className="mt-6">
+                                <RebalanceTable data={rebalanceData} />
+                            </div>
+                        )}
                          {/* <div className="flex justify-center">
                             <button
                                 onClick={handleGetAdvice}
@@ -254,7 +260,7 @@ const App: React.FC = () => {
                                </div>
                            </div>
                        )}
-                       {enoughFilesUploaded && totalValue > 0 && <RebalanceTable data={rebalanceData} />}
+                       {/* RebalanceTable moved under GoalSetter (left column) */}
                         {/* {error && <div className="bg-red-900/50 border border-red-700 text-red-300 p-4 rounded-lg text-center">{error}</div>}
                         
                         <Recommendations summary={summary} actions={recommendations} isLoading={isLoading} /> */}

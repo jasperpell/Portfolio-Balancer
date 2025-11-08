@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import { Allocation } from '../types';
+import { RebalanceTable } from './RebalanceTable';
+
+interface RebalanceData {
+    assetClass: string;
+    currentValue: number;
+    targetValue: number;
+    difference: number;
+}
 import { StockIcon, CryptoIcon, RetirementIcon } from './IconComponents';
 import { AllocationSlider } from './AllocationSlider';
 
 interface GoalSetterProps {
     targetAllocation: Allocation;
     setTargetAllocation: React.Dispatch<React.SetStateAction<Allocation>>;
+    rebalanceData?: RebalanceData[];
 }
 
 type AllocationAsset = keyof Allocation;
 
-export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTargetAllocation }) => {
+export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTargetAllocation, rebalanceData }) => {
     const [activeSlider, setActiveSlider] = useState<AllocationAsset | null>(null);
     const [lockedSlider, setLockedSlider] = useState<AllocationAsset | null>(null);
 
@@ -62,7 +71,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
         }
 
         // Ensure total is 100 due to rounding
-        let currentTotal = Object.values(newAllocation).reduce((sum, val) => sum + val, 0);
+    let currentTotal = (Object.values(newAllocation) as number[]).reduce((sum, val) => sum + val, 0);
         const diff = 100 - currentTotal;
 
         if (diff !== 0) {
@@ -117,6 +126,12 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onInteractionEnd={() => handleInteractionEnd('retirement')}
                 />
             </div>
+            {/* Render rebalancing actions under the goals section */}
+            {rebalanceData && rebalanceData.length > 0 && (
+                <div className="mt-6">
+                    <RebalanceTable data={rebalanceData} />
+                </div>
+            )}
         </div>
     );
 };
