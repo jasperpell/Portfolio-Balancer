@@ -118,7 +118,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     value={targetAllocation.retirement} 
                     onSliderChange={(e) => handleAllocationChange('retirement', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('retirement', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
-                    Icon={() => <MaterialIcon iconName="account_balance" className="text-purple-400" />}
+                    Icon={() => <MaterialIcon iconName="savings" className="text-purple-400" />}
                     color="purple"
                     isLocked={lockedSlider === 'retirement'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'retirement'}
