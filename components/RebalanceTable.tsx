@@ -1,4 +1,5 @@
 import React from 'react';
+import { MaterialIcon } from './MaterialIcon';
 
 interface RebalanceData {
     assetClass: string;
@@ -33,6 +34,7 @@ export const RebalanceTable: React.FC<RebalanceTableProps> = ({ data }) => {
                     <thead className="bg-gray-700/50">
                         <tr>
                             <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                <MaterialIcon iconName="balance" className="mr-2" />
                                 Account
                             </th>
                             <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-300 uppercase tracking-wider">
