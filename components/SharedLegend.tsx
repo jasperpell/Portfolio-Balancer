@@ -1,10 +1,11 @@
 
 import React from 'react';
+import { COLORS } from '../constants';
 
 const LEGEND_DATA = [
-    { name: 'Stocks', color: '#22c55e' },
-    { name: 'Crypto', color: '#3b82f6' },
-    { name: 'Retirement', color: '#8b5cf6' },
+    { name: 'Stocks', color: COLORS.stock },
+    { name: 'Crypto', color: COLORS.crypto },
+    { name: 'Retirement', color: COLORS.retirement },
 ];
 
 export const SharedLegend: React.FC = () => {

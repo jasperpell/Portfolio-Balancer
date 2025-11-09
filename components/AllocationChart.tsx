@@ -1,17 +1,12 @@
 
 import React, { useState } from 'react';
 import { Allocation } from '../types';
+import { COLORS } from '../constants';
 
 interface AllocationChartProps {
     allocation: Allocation;
     title: string;
 }
-
-const COLORS = {
-    stock: '#22c55e',
-    crypto: '#3b82f6',
-    retirement: '#8b5cf6'
-};
 
 const SIZES = {
     width: 250,

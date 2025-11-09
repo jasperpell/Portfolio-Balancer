@@ -1,12 +1,14 @@
 import React from 'react';
 
+import { COLORS } from '../constants';
+
 interface AllocationSliderProps {
     label: string;
     value: number;
     onSliderChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     Icon: React.FC;
-    color: 'green' | 'blue' | 'purple';
+    color: 'stock' | 'crypto' | 'retirement';
     isLocked: boolean;
     anotherSliderActive: boolean;
     onInteractionStart: () => void;
@@ -18,9 +20,9 @@ export const AllocationSlider: React.FC<AllocationSliderProps> = ({
     anotherSliderActive, onInteractionStart, onInteractionEnd
 }) => {
     const colorClasses = {
-        green: { accent: 'accent-green-500', ring: 'focus:ring-green-500', border: 'border-green-500' },
-        blue: { accent: 'accent-blue-500', ring: 'focus:ring-blue-500', border: 'border-blue-500' },
-        purple: { accent: 'accent-purple-500', ring: 'focus:ring-purple-500', border: 'border-purple-500' }
+        stock: { accent: 'accent-blue-500', ring: 'focus:ring-blue-500', border: 'border-blue-500' },
+        crypto: { accent: 'accent-teal-500', ring: 'focus:ring-teal-500', border: 'border-teal-500' },
+        retirement: { accent: 'accent-green-500', ring: 'focus:ring-green-500', border: 'border-green-500' }
     };
 
     const selectedColor = colorClasses[color];
