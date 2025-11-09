@@ -34,16 +34,14 @@ const App: React.FC = () => {
         let cryptoVal = cryptoHoldings.reduce((acc, h) => acc + h.equity, 0);
         let retirementVal = retirementHoldings.reduce((acc, h) => acc + h.equity, 0);
 
-        if (uploadedFilesCount < 2) {
-            if (stockHoldings.length === 0) {
-                stockVal = parseFloat(manualStockValue) || 0;
-            }
-            if (cryptoHoldings.length === 0) {
-                cryptoVal = parseFloat(manualCryptoValue) || 0;
-            }
-            if (retirementHoldings.length === 0) {
-                retirementVal = parseFloat(manualRetirementValue) || 0;
-            }
+        if (stockHoldings.length === 0) {
+            stockVal = parseFloat(manualStockValue) || 0;
+        }
+        if (cryptoHoldings.length === 0) {
+            cryptoVal = parseFloat(manualCryptoValue) || 0;
+        }
+        if (retirementHoldings.length === 0) {
+            retirementVal = parseFloat(manualRetirementValue) || 0;
         }
 
         const finalTotal = stockVal + cryptoVal + retirementVal;
@@ -240,7 +238,6 @@ const App: React.FC = () => {
                             onStockValueChange={handleManualStockValueChange}
                             onCryptoValueChange={handleManualCryptoValueChange}
                             onRetirementValueChange={handleManualRetirementValueChange}
-                            filesUploadedCount={uploadedFilesCount}
                             stockFileName={stockFileName}
                             cryptoFileName={cryptoFileName}
                             retirementFileName={retirementFileName}
