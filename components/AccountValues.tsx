@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { COLORS } from '../constants';
 
 interface AccountValuesProps {
     stockValue: number;
@@ -59,7 +60,9 @@ export const AccountValues: React.FC<AccountValuesProps> = ({
                             placeholder="$0"
                         />
                     ) : (
-                        <p className="text-lg font-mono tracking-wider">${stockValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                        <p className="text-lg font-mono tracking-wider">
+                            <span style={{ color: COLORS.stock }}>${stockValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </p>
                     )}
                 </div>
                 <div className="flex flex-col items-center">
@@ -73,7 +76,9 @@ export const AccountValues: React.FC<AccountValuesProps> = ({
                             placeholder="$0"
                         />
                     ) : (
-                        <p className="text-lg font-mono tracking-wider">${cryptoValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                        <p className="text-lg font-mono tracking-wider">
+                            <span style={{ color: COLORS.crypto }}>${cryptoValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </p>
                     )}
                 </div>
                 <div className="flex flex-col items-center">
@@ -87,7 +92,9 @@ export const AccountValues: React.FC<AccountValuesProps> = ({
                             placeholder="$0"
                         />
                     ) : (
-                        <p className="text-lg font-mono tracking-wider">${retirementValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                        <p className="text-lg font-mono tracking-wider">
+                            <span style={{ color: COLORS.retirement }}>${retirementValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </p>
                     )}
                 </div>
             </div>
