@@ -9,6 +9,7 @@ interface RebalanceData {
     difference: number;
 }
 import { MaterialIcon } from './MaterialIcon';
+import { COLORS } from '../constants';
 import { AllocationSlider } from './AllocationSlider';
 
 interface GoalSetterProps {
@@ -94,7 +95,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     value={targetAllocation.stock} 
                     onSliderChange={(e) => handleAllocationChange('stock', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('stock', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
-                    Icon={() => <MaterialIcon iconName="trending_up" className="text-green-400" />}
+                    Icon={() => <MaterialIcon iconName="trending_up" className="mr-2 align-middle" color={COLORS.stock} />}
                     color="stock"
                     isLocked={lockedSlider === 'stock'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'stock'}
@@ -106,7 +107,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     value={targetAllocation.crypto} 
                     onSliderChange={(e) => handleAllocationChange('crypto', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('crypto', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
-                    Icon={() => <MaterialIcon iconName="currency_bitcoin" className="text-blue-400" />}
+                    Icon={() => <MaterialIcon iconName="currency_bitcoin" className="mr-2 align-middle" color={COLORS.crypto} />}
                     color="crypto"
                     isLocked={lockedSlider === 'crypto'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'crypto'}
@@ -118,7 +119,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     value={targetAllocation.retirement} 
                     onSliderChange={(e) => handleAllocationChange('retirement', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('retirement', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
-                    Icon={() => <MaterialIcon iconName="savings" className="text-purple-400" />}
+                    Icon={() => <MaterialIcon iconName="savings" className="mr-2 align-middle" color={COLORS.retirement} />}
                     color="retirement"
                     isLocked={lockedSlider === 'retirement'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'retirement'}

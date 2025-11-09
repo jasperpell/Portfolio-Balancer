@@ -1,5 +1,6 @@
 import React from 'react';
 import { MaterialIcon } from './MaterialIcon';
+import { COLORS } from '../constants';
 
 interface RebalanceData {
     assetClass: string;
@@ -39,6 +40,19 @@ export const RebalanceTable: React.FC<RebalanceTableProps> = ({ data }) => {
         }
     };
 
+    const getColor = (assetClass: string) => {
+        switch (assetClass) {
+            case 'Stocks':
+                return COLORS.stock;
+            case 'Crypto':
+                return COLORS.crypto;
+            case 'Retirement':
+                return COLORS.retirement;
+            default:
+                return undefined;
+        }
+    };
+
     return (
         <div className="bg-gray-800 p-6 rounded-2xl shadow-2xl">
             <h2 className="text-xl font-bold mb-4 text-center text-gray-300">Rebalancing Actions</h2>
@@ -64,7 +78,7 @@ export const RebalanceTable: React.FC<RebalanceTableProps> = ({ data }) => {
                         {data.map((item) => (
                             <tr key={item.assetClass}>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
-                                    <MaterialIcon iconName={getIcon(item.assetClass)} className="mr-2 align-middle" />
+                                    <MaterialIcon iconName={getIcon(item.assetClass)} className="mr-2 align-middle" color={getColor(item.assetClass)} />
                                     {item.assetClass}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300 text-right font-mono">{formatCurrency(item.currentValue)}</td>
