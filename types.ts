@@ -13,14 +13,3 @@ export interface Allocation {
     crypto: number;
     retirement: number;
 }
-
-export interface ReallocationAction {
-    type: 'BUY' | 'SELL' | 'ADJUST';
-    assetClass: 'Stocks' | 'Crypto' | 'Retirement';
-    amount: number;
-}
-
-export interface GeminiAdviceResponse {
-    summary: string;
-    actions: ReallocationAction[];
-}
