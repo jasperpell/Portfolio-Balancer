@@ -95,7 +95,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onSliderChange={(e) => handleAllocationChange('stock', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('stock', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={() => <MaterialIcon iconName="trending_up" className="text-green-400" />}
-                    color="green"
+                    color="stock"
                     isLocked={lockedSlider === 'stock'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'stock'}
                     onInteractionStart={() => handleInteractionStart('stock')}
@@ -107,7 +107,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onSliderChange={(e) => handleAllocationChange('crypto', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('crypto', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={() => <MaterialIcon iconName="currency_bitcoin" className="text-blue-400" />}
-                    color="blue"
+                    color="crypto"
                     isLocked={lockedSlider === 'crypto'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'crypto'}
                     onInteractionStart={() => handleInteractionStart('crypto')}
@@ -119,7 +119,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     onSliderChange={(e) => handleAllocationChange('retirement', parseInt(e.target.value, 10))}
                     onInputChange={(e) => handleAllocationChange('retirement', e.target.value === '' ? 0 : parseInt(e.target.value, 10))}
                     Icon={() => <MaterialIcon iconName="savings" className="text-purple-400" />}
-                    color="purple"
+                    color="retirement"
                     isLocked={lockedSlider === 'retirement'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'retirement'}
                     onInteractionStart={() => handleInteractionStart('retirement')}
