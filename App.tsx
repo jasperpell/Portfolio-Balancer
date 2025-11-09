@@ -80,7 +80,7 @@ const App: React.FC = () => {
 
         return [
             {
-                assetClass: 'Stock',
+                assetClass: 'Stocks',
                 currentValue: stockValue,
                 targetValue: targetStockValue,
                 difference: targetStockValue - stockValue,
