@@ -42,10 +42,10 @@ export const AllocationSlider: React.FC<AllocationSliderProps> = ({
 
     const isDisabled = anotherSliderActive;
 
-    const borderClass = isLocked ? selectedColor.border : 'border-transparent';
+    const borderClass = 'border-transparent';
 
     return (
-        <div className={`p-4 rounded-lg transition-all duration-300 ${isLocked ? 'bg-gray-700/50' : ''} ${anotherSliderActive ? 'opacity-50' : 'opacity-100'}`}>
+        <div className={`p-4 rounded-lg transition-all duration-300 ${anotherSliderActive ? 'opacity-50' : 'opacity-100'}`}>
             <div className="flex justify-between items-center mb-2">
                 <div className="flex items-center space-x-2 font-semibold">
                     <Icon />
