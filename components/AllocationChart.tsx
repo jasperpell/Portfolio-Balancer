@@ -55,7 +55,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, ti
             setIsChanging(false);
         }, 500);
         return () => clearTimeout(timer);
-    }, [allocation]);
+    }, [hovered, allocation]);
 
     const data = useMemo(() => [
         { name: 'Stocks', value: allocation.stock, color: COLORS.stock },
