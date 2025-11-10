@@ -53,7 +53,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, ti
         setIsChanging(true);
         const timer = setTimeout(() => {
             setIsChanging(false);
-        }, 500);
+        }, 200);
         return () => clearTimeout(timer);
     }, [hovered, allocation]);
 
@@ -128,7 +128,7 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, ti
                                     style={{
                                         fontSize: '1.5rem',
                                         fontWeight: 'bold',
-                                        transition: 'filter 0.5s ease-in-out',
+                                        transition: 'filter 0.2s ease-in-out',
                                         filter: `blur(${isChanging ? 8 : 0}px)`,
                                     }}
                                 >
