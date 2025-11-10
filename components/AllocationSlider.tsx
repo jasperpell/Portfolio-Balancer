@@ -11,13 +11,14 @@ interface AllocationSliderProps {
     color: 'stock' | 'crypto' | 'retirement';
     isLocked: boolean;
     anotherSliderActive: boolean;
+    isAffected: boolean;
     onInteractionStart: () => void;
     onInteractionEnd: () => void;
 }
 
 export const AllocationSlider: React.FC<AllocationSliderProps> = ({
     label, value, onSliderChange, onInputChange, Icon, color, isLocked,
-    anotherSliderActive, onInteractionStart, onInteractionEnd
+    anotherSliderActive, isAffected, onInteractionStart, onInteractionEnd
 }) => {
     const colorClasses = {
         stock: { accent: 'accent-blue-500', ring: 'focus:ring-blue-500', border: 'border-blue-500' },
@@ -42,10 +43,10 @@ export const AllocationSlider: React.FC<AllocationSliderProps> = ({
 
     const isDisabled = anotherSliderActive;
 
-    const borderClass = 'border-transparent';
+    const borderClass = isAffected ? 'pulse-border-animation' : 'border-transparent';
 
     return (
-        <div className={`p-4 rounded-lg transition-all duration-300 ${anotherSliderActive ? 'opacity-50' : 'opacity-100'}`}>
+        <div className={`p-4 rounded-lg transition-all duration-300 border ${borderClass} ${anotherSliderActive ? 'opacity-50' : 'opacity-100'}`}>
             <div className="flex justify-between items-center mb-2">
                 <div className="flex items-center space-x-2 font-semibold">
                     <Icon />

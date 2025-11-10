@@ -99,6 +99,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     color="stock"
                     isLocked={lockedSlider === 'stock'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'stock'}
+                    isAffected={activeSlider !== null && activeSlider !== 'stock' && lockedSlider !== 'stock'}
                     onInteractionStart={() => handleInteractionStart('stock')}
                     onInteractionEnd={() => handleInteractionEnd('stock')}
                 />
@@ -111,6 +112,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     color="crypto"
                     isLocked={lockedSlider === 'crypto'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'crypto'}
+                    isAffected={activeSlider !== null && activeSlider !== 'crypto' && lockedSlider !== 'crypto'}
                     onInteractionStart={() => handleInteractionStart('crypto')}
                     onInteractionEnd={() => handleInteractionEnd('crypto')}
                 />
@@ -123,6 +125,7 @@ export const GoalSetter: React.FC<GoalSetterProps> = ({ targetAllocation, setTar
                     color="retirement"
                     isLocked={lockedSlider === 'retirement'}
                     anotherSliderActive={activeSlider !== null && activeSlider !== 'retirement'}
+                    isAffected={activeSlider !== null && activeSlider !== 'retirement' && lockedSlider !== 'retirement'}
                     onInteractionStart={() => handleInteractionStart('retirement')}
                     onInteractionEnd={() => handleInteractionEnd('retirement')}
                 />
