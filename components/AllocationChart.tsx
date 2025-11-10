@@ -1,5 +1,4 @@
-
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Allocation } from '../types';
 import { COLORS } from '../constants';
 
@@ -48,6 +47,16 @@ const DonutSegment: React.FC<{
 
 export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, title }) => {
     const [hovered, setHovered] = useState<string | null>(null);
+    const [isChanging, setIsChanging] = useState(false);
+
+    useEffect(() => {
+        setIsChanging(true);
+        const timer = setTimeout(() => {
+            setIsChanging(false);
+        }, 200);
+        return () => clearTimeout(timer);
+    }, [hovered, allocation]);
+
     const data = useMemo(() => [
         { name: 'Stocks', value: allocation.stock, color: COLORS.stock },
         { name: 'Crypto', value: allocation.crypto, color: COLORS.crypto },
@@ -97,8 +106,8 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, ti
                 }}>
                     <div style={{
                         transition: 'opacity 0.2s ease-in-out, filter 0.2s ease-in-out',
-                        opacity: hovered ? 0 : 1,
-                        filter: `blur(${hovered ? 4 : 0}px)`,
+                        opacity: hovered || isChanging ? 0 : 1,
+                        filter: `blur(${hovered || isChanging ? 4 : 0}px)`,
                     }}>
                         <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#d1d5db' }}>{title}</div>
                     </div>
@@ -109,12 +118,22 @@ export const AllocationChart: React.FC<AllocationChartProps> = ({ allocation, ti
                         transform: 'translate(-50%, -50%)',
                         width: 'max-content',
                         transition: 'opacity 0.2s ease-in-out, filter 0.2s ease-in-out',
-                        opacity: hovered ? 1 : 0,
-                        filter: `blur(${hovered ? 0 : 4}px)`,
+                        opacity: hovered && !isChanging ? 1 : 0,
+                        filter: `blur(${hovered && !isChanging ? 0 : 4}px)`,
                     }}>
                         {displayData && (
                             <>
-                                <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{displayData.value}%</div>
+                                <div
+                                    key={displayData.value}
+                                    style={{
+                                        fontSize: '1.5rem',
+                                        fontWeight: 'bold',
+                                        transition: 'filter 0.2s ease-in-out',
+                                        filter: `blur(${isChanging ? 8 : 0}px)`,
+                                    }}
+                                >
+                                    {displayData.value}%
+                                </div>
                                 <div style={{ fontSize: '0.875rem', color: displayData.color }}>{displayData.name}</div>
                             </>
                         )}
