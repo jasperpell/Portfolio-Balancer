@@ -1,5 +1,6 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import usePersistentState from './hooks/usePersistentState';
 import { Allocation, Holding } from './types';
 import { GoalSetter } from './components/GoalSetter';
 import { PortfolioInput } from './components/PortfolioInput';
@@ -9,16 +10,16 @@ import { AccountValues } from './components/AccountValues';
 import { SharedLegend } from './components/SharedLegend';
 
 const App: React.FC = () => {
-    const [targetAllocation, setTargetAllocation] = useState<Allocation>({ stock: 60, crypto: 20, retirement: 20 });
-    const [stockHoldings, setStockHoldings] = useState<Holding[]>([]);
-    const [cryptoHoldings, setCryptoHoldings] = useState<Holding[]>([]);
-    const [retirementHoldings, setRetirementHoldings] = useState<Holding[]>([]);
-    const [stockFileName, setStockFileName] = useState<string>('');
-    const [cryptoFileName, setCryptoFileName] = useState<string>('');
-    const [retirementFileName, setRetirementFileName] = useState<string>('');
-    const [manualStockValue, setManualStockValue] = useState<string>('');
-    const [manualCryptoValue, setManualCryptoValue] = useState<string>('');
-    const [manualRetirementValue, setManualRetirementValue] = useState<string>('');
+    const [targetAllocation, setTargetAllocation] = usePersistentState<Allocation>('targetAllocation', { stock: 60, crypto: 20, retirement: 20 });
+    const [stockHoldings, setStockHoldings] = usePersistentState<Holding[]>('stockHoldings', []);
+    const [cryptoHoldings, setCryptoHoldings] = usePersistentState<Holding[]>('cryptoHoldings', []);
+    const [retirementHoldings, setRetirementHoldings] = usePersistentState<Holding[]>('retirementHoldings', []);
+    const [stockFileName, setStockFileName] = usePersistentState<string>('stockFileName', '');
+    const [cryptoFileName, setCryptoFileName] = usePersistentState<string>('cryptoFileName', '');
+    const [retirementFileName, setRetirementFileName] = usePersistentState<string>('retirementFileName', '');
+    const [manualStockValue, setManualStockValue] = usePersistentState<string>('manualStockValue', '');
+    const [manualCryptoValue, setManualCryptoValue] = usePersistentState<string>('manualCryptoValue', '');
+    const [manualRetirementValue, setManualRetirementValue] = usePersistentState<string>('manualRetirementValue', '');
 
     const uploadedFilesCount = [stockFileName, cryptoFileName, retirementFileName].filter(Boolean).length;
 
