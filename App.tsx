@@ -8,6 +8,7 @@ import { AllocationChart } from './components/AllocationChart';
 import { RebalanceTable } from './components/RebalanceTable';
 import { AccountValues } from './components/AccountValues';
 import { SharedLegend } from './components/SharedLegend';
+import { AIAdvisor } from './components/AIAdvisor';
 
 const App: React.FC = () => {
     const [targetAllocation, setTargetAllocation] = usePersistentState<Allocation>('targetAllocation', { stock: 60, crypto: 20, retirement: 20 });
@@ -190,6 +191,11 @@ const App: React.FC = () => {
                                </div>
                            </div>
                        )}
+                        <AIAdvisor
+                            totalValue={totalValue}
+                            currentAllocation={currentAllocation}
+                            targetAllocation={targetAllocation}
+                        />
                     </div>
                 </main>
             </div>
