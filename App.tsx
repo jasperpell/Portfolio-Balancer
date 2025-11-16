@@ -8,6 +8,7 @@ import { AllocationChart } from './components/AllocationChart';
 import { RebalanceTable } from './components/RebalanceTable';
 import { AccountValues } from './components/AccountValues';
 import { SharedLegend } from './components/SharedLegend';
+import { AIAdvisor } from './components/AIAdvisor';
 
 const App: React.FC = () => {
     const [targetAllocation, setTargetAllocation] = usePersistentState<Allocation>('targetAllocation', { stock: 60, crypto: 20, retirement: 20 });
@@ -153,6 +154,11 @@ const App: React.FC = () => {
                 <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-8">
                         <GoalSetter targetAllocation={targetAllocation} setTargetAllocation={setTargetAllocation} />
+                        <AIAdvisor
+                            totalValue={totalValue}
+                            currentAllocation={currentAllocation}
+                            targetAllocation={targetAllocation}
+                        />
                         {enoughFilesUploaded && totalValue > 0 && (
                             <div className="mt-6">
                                 <RebalanceTable data={rebalanceData} />
