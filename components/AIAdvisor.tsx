@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Allocation } from '../types';
 import { StarIcon } from './IconComponents';
 
@@ -12,24 +13,20 @@ interface AIAdvisorProps {
 async function askGemini(prompt: string): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY as any;
     if (!apiKey) throw new Error('Missing GEMINI_API_KEY. Set it in .env.local and restart the dev server.');
-    const model = 'gemini-1.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [ { role: 'user', parts: [{ text: prompt }] } ],
-            generationConfig: { temperature: 0.3 }
-        })
+    
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    
+    const result = await model.generateContent({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3 }
     });
-    if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`Gemini error ${res.status}: ${text}`);
-    }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('');
+    
+    const response = await result.response;
+    const text = response.text();
+    
     if (!text) throw new Error('No response from Gemini');
-    return text as string;
+    return text;
 }
 
 export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocation, targetAllocation }) => {
