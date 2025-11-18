@@ -12,7 +12,7 @@ interface AIAdvisorProps {
 async function askGemini(prompt: string): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY as any;
     if (!apiKey) throw new Error('Missing GEMINI_API_KEY. Set it in .env.local and restart the dev server.');
-    const model = 'gemini-1.5-flash-latest';
+    const model = 'gemini-1.5-flash';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const res = await fetch(url, {
         method: 'POST',
