@@ -129,15 +129,17 @@ const App: React.FC = () => {
     const handleManualRetirementValueChange = (value: string) => setManualRetirementValue(value);
 
     return (
-        <div className="min-h-screen bg-gray-900 text-gray-100 font-sans p-4 sm:p-6 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-                <header className="flex items-center justify-between mb-8">
-                    <div className="flex items-center space-x-3">
-                        <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
-                            Portfolio Rebalancer
-                        </h1>
-                    </div>
-                </header>
+        <div className="min-h-screen bg-gray-900 text-gray-100 font-sans">
+            <StockMarketBanner />
+            <div className="p-4 sm:p-6 lg:p-8">
+                <div className="max-w-7xl mx-auto">
+                    <header className="flex items-center justify-between mb-8">
+                        <div className="flex items-center space-x-3">
+                            <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
+                                Portfolio Rebalancer
+                            </h1>
+                        </div>
+                    </header>
 
                 <div className="mb-8">
                     <PortfolioInput
@@ -199,8 +201,8 @@ const App: React.FC = () => {
                         />
                     </div>
                 </main>
+                </div>
             </div>
-            <StockMarketBanner />
         </div>
     );
 };

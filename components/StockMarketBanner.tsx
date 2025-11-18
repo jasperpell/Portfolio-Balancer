@@ -63,7 +63,7 @@ export const StockMarketBanner: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="bg-gray-950 border-t border-gray-800 py-3">
+            <div className="py-3 border-b border-gray-800">
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="text-center text-gray-500 text-sm">
                         Loading market data...
@@ -74,8 +74,14 @@ export const StockMarketBanner: React.FC = () => {
     }
 
     return (
-        <div className="bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 border-t border-gray-800 py-4 overflow-hidden">
+        <div className="py-4 overflow-hidden relative border-b border-gray-800">
             <div className="relative">
+                {/* Left fade gradient */}
+                <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-gray-900 to-transparent z-10 pointer-events-none"></div>
+                
+                {/* Right fade gradient */}
+                <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-gray-900 to-transparent z-10 pointer-events-none"></div>
+                
                 <div className="flex items-center space-x-12 animate-scroll">
                     {/* Render the stocks twice for seamless scrolling */}
                     {[...stocks, ...stocks].map((stock, index) => (
