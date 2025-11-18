@@ -40,6 +40,8 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocat
     const [displayedSummary, setDisplayedSummary] = useState('');
     const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
     const [isTyping, setIsTyping] = useState(false);
+    const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
+    const [isInputFocused, setIsInputFocused] = useState(false);
 
     const handleLaunch = async () => {
         setLaunched(true);
@@ -64,10 +66,10 @@ Provide a brief, engaging 2-3 sentence summary of the portfolio situation. Be co
 - Current allocation: ${currentAllocation.stock}% stocks, ${currentAllocation.crypto}% crypto, ${currentAllocation.retirement}% retirement
 - Target allocation: ${targetAllocation.stock}% stocks, ${targetAllocation.crypto}% crypto, ${targetAllocation.retirement}% retirement
 
-Generate exactly 3 relevant, specific questions that a user might want to ask about this portfolio. Format as a simple list with one question per line, no numbering or bullets.`;
+Generate exactly 5 relevant, specific questions that a user might want to ask about this portfolio. Format as a simple list with one question per line, no numbering or bullets.`;
             
             const questionsText = await askGemini(questionsPrompt);
-            const questions = questionsText.split('\n').filter(q => q.trim().length > 0).slice(0, 3);
+            const questions = questionsText.split('\n').filter(q => q.trim().length > 0).slice(0, 5);
             setSuggestedQuestions(questions);
             
             // Start typing animation
@@ -98,6 +100,17 @@ Generate exactly 3 relevant, specific questions that a user might want to ask ab
             return () => clearInterval(typingInterval);
         }
     }, [isTyping, summary]);
+
+    // Cycling prompts animation effect
+    useEffect(() => {
+        if (suggestedQuestions.length > 0 && !question.trim() && !isInputFocused) {
+            const cycleInterval = setInterval(() => {
+                setCurrentPromptIndex((prevIndex) => (prevIndex + 1) % suggestedQuestions.length);
+            }, 3000); // Change prompt every 3 seconds
+            
+            return () => clearInterval(cycleInterval);
+        }
+    }, [suggestedQuestions, question, isInputFocused]);
 
     const run = async (q: string) => {
         const date = new Date().toISOString().slice(0, 10);
@@ -155,29 +168,31 @@ Generate exactly 3 relevant, specific questions that a user might want to ask ab
                             {isTyping && <span className="animate-pulse">|</span>}
                         </p>
                     )}
-                    {!loadingInit && suggestedQuestions.length > 0 && (
-                        <div className="space-y-3 mb-6">
-                            {suggestedQuestions.map((q, i) => (
-                                <button
-                                    key={i}
-                                    onClick={() => handleQuestionClick(q)}
-                                    className="w-full text-left p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors duration-200 text-gray-300"
-                                >
-                                    {q}
-                                </button>
-                            ))}
-                        </div>
-                    )}
 
                     {!loadingInit && suggestedQuestions.length > 0 && (
                         <>
                             <form onSubmit={onSubmit} className="flex gap-2 mb-4">
-                                <input
-                                    value={question}
-                                    onChange={(e) => setQuestion(e.target.value)}
-                                    placeholder="Ask the advisor about your portfolio..."
-                                    className="flex-1 bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                                />
+                                <div className="relative flex-1">
+                                    <input
+                                        value={question}
+                                        onChange={(e) => setQuestion(e.target.value)}
+                                        onFocus={() => setIsInputFocused(true)}
+                                        onBlur={() => setIsInputFocused(false)}
+                                        placeholder={question.trim() || isInputFocused ? "Ask the advisor about your portfolio..." : ""}
+                                        className="w-full bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                    {!question.trim() && !isInputFocused && suggestedQuestions[currentPromptIndex] && (
+                                        <div 
+                                            className="absolute inset-0 flex items-center px-3 overflow-hidden cursor-pointer"
+                                            key={currentPromptIndex}
+                                            onClick={() => handleQuestionClick(suggestedQuestions[currentPromptIndex])}
+                                        >
+                                            <span className="text-gray-500 truncate animate-fade-in">
+                                                {suggestedQuestions[currentPromptIndex]}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
                                 <button
                                     type="submit"
                                     disabled={loadingQuestion}
