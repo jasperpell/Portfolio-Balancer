@@ -138,6 +138,7 @@ const App: React.FC = () => {
                             <h1 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
                                 Portfolio Rebalancer
                             </h1>
+                            <span className="text-sm text-gray-400">by Baggins</span>
                         </div>
                     </header>
 
