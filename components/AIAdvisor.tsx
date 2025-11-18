@@ -178,7 +178,7 @@ Generate exactly 5 relevant, specific questions that a user might want to ask ab
                                         onChange={(e) => setQuestion(e.target.value)}
                                         onFocus={() => setIsInputFocused(true)}
                                         onBlur={() => setIsInputFocused(false)}
-                                        placeholder={question.trim() || isInputFocused ? "Ask the advisor about your portfolio..." : ""}
+                                        placeholder={question.trim() ? "Ask the advisor about your portfolio..." : ""}
                                         className="w-full bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                                     />
                                     {!question.trim() && !isInputFocused && suggestedQuestions[currentPromptIndex] && (
