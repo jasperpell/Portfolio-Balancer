@@ -103,14 +103,14 @@ Generate exactly 5 relevant, specific questions that a user might want to ask ab
 
     // Cycling prompts animation effect
     useEffect(() => {
-        if (suggestedQuestions.length > 0 && !question.trim() && !isInputFocused) {
+        if (suggestedQuestions.length > 0 && !isInputFocused) {
             const cycleInterval = setInterval(() => {
                 setCurrentPromptIndex((prevIndex) => (prevIndex + 1) % suggestedQuestions.length);
             }, 5000); // Change prompt every 5 seconds
             
             return () => clearInterval(cycleInterval);
         }
-    }, [suggestedQuestions, question, isInputFocused]);
+    }, [suggestedQuestions, isInputFocused]);
 
     const run = async (q: string) => {
         const date = new Date().toISOString().slice(0, 10);
@@ -181,7 +181,7 @@ Generate exactly 5 relevant, specific questions that a user might want to ask ab
                                         placeholder={question.trim() ? "Ask the advisor about your portfolio..." : ""}
                                         className="w-full bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
                                     />
-                                    {!question.trim() && !isInputFocused && suggestedQuestions[currentPromptIndex] && (
+                                    {!isInputFocused && suggestedQuestions[currentPromptIndex] && (
                                         <div 
                                             className="absolute inset-0 flex items-center px-3 overflow-hidden pointer-events-none"
                                             key={currentPromptIndex}
