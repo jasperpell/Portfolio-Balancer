@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Allocation } from '../types';
-import { StarIcon } from './IconComponents';
+import { MaterialIcon } from './MaterialIcon';
 
 interface AIAdvisorProps {
     totalValue: number;
@@ -140,7 +140,7 @@ Generate exactly 3 relevant, specific questions that a user might want to ask ab
                         onClick={handleLaunch}
                         className="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transform transition-transform duration-200 hover:scale-105 flex items-center justify-center mx-auto"
                     >
-                        <StarIcon className="mr-2" />
+                        <MaterialIcon iconName="auto_awesome" className="mr-2" />
                         Launch AI Advisor
                     </button>
                 </div>
