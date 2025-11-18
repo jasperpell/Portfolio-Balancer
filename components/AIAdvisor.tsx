@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Allocation } from '../types';
 import { StarIcon } from './IconComponents';
 
@@ -36,20 +36,71 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocat
     const [launched, setLaunched] = useState(false);
     const [question, setQuestion] = useState('');
     const [answer, setAnswer] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [loadingQuestion, setLoadingQuestion] = useState(false);
+    const [loadingInit, setLoadingInit] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [summary, setSummary] = useState('');
+    const [displayedSummary, setDisplayedSummary] = useState('');
+    const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
+    const [isTyping, setIsTyping] = useState(false);
 
-    const handleLaunch = () => {
+    const handleLaunch = async () => {
         setLaunched(true);
+        setLoadingInit(true);
+        setError(null);
+        
+        try {
+            // Generate AI summary
+            const summaryPrompt = `Given this portfolio information:
+- Total value: $${totalValue.toFixed(2)}
+- Current allocation: ${currentAllocation.stock}% stocks, ${currentAllocation.crypto}% crypto, ${currentAllocation.retirement}% retirement
+- Target allocation: ${targetAllocation.stock}% stocks, ${targetAllocation.crypto}% crypto, ${targetAllocation.retirement}% retirement
+
+Provide a brief, engaging 2-3 sentence summary of the portfolio situation. Be concise and professional.`;
+            
+            const summaryText = await askGemini(summaryPrompt);
+            setSummary(summaryText);
+            
+            // Generate suggested questions
+            const questionsPrompt = `Given this portfolio information:
+- Total value: $${totalValue.toFixed(2)}
+- Current allocation: ${currentAllocation.stock}% stocks, ${currentAllocation.crypto}% crypto, ${currentAllocation.retirement}% retirement
+- Target allocation: ${targetAllocation.stock}% stocks, ${targetAllocation.crypto}% crypto, ${targetAllocation.retirement}% retirement
+
+Generate exactly 3 relevant, specific questions that a user might want to ask about this portfolio. Format as a simple list with one question per line, no numbering or bullets.`;
+            
+            const questionsText = await askGemini(questionsPrompt);
+            const questions = questionsText.split('\n').filter(q => q.trim().length > 0).slice(0, 3);
+            setSuggestedQuestions(questions);
+            
+            // Start typing animation
+            setIsTyping(true);
+        } catch (e: any) {
+            setError(e?.message || 'Failed to initialize AI Advisor');
+        } finally {
+            setLoadingInit(false);
+        }
     };
 
-    const summary = `Your portfolio of $${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} is currently allocated as ${currentAllocation.stock}% stocks, ${currentAllocation.crypto}% crypto, and ${currentAllocation.retirement}% retirement. Your target is ${targetAllocation.stock}% stocks, ${targetAllocation.crypto}% crypto, and ${targetAllocation.retirement}% retirement.`;
-
-    const suggestedQuestions = [
-        'How can I rebalance my portfolio to match my target?',
-        'What are the risks associated with my current allocation?',
-        'Suggest some alternative allocation strategies.'
-    ];
+    // Typing animation effect
+    useEffect(() => {
+        if (isTyping && summary) {
+            let currentIndex = 0;
+            setDisplayedSummary('');
+            
+            const typingInterval = setInterval(() => {
+                if (currentIndex < summary.length) {
+                    setDisplayedSummary(summary.slice(0, currentIndex + 1));
+                    currentIndex++;
+                } else {
+                    setIsTyping(false);
+                    clearInterval(typingInterval);
+                }
+            }, 20); // Adjust speed here (lower = faster)
+            
+            return () => clearInterval(typingInterval);
+        }
+    }, [isTyping, summary]);
 
     const run = async (q: string) => {
         const date = new Date().toISOString().slice(0, 10);
@@ -61,7 +112,7 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocat
             'Provide concise, practical advice. Do not give tax or legal advice.'
         ].join('\n');
         const prompt = `${context}\n\nUser question: ${q}`;
-        setLoading(true);
+        setLoadingQuestion(true);
         setError(null);
         setAnswer('');
         try {
@@ -70,7 +121,7 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocat
         } catch (e: any) {
             setError(e?.message || 'Failed to get response');
         } finally {
-            setLoading(false);
+            setLoadingQuestion(false);
         }
     };
 
@@ -99,41 +150,53 @@ export const AIAdvisor: React.FC<AIAdvisorProps> = ({ totalValue, currentAllocat
             ) : (
                 <div>
                     <h2 className="text-xl font-bold mb-4 text-gray-300">AI Advisor</h2>
-                    <p className="text-gray-400 mb-6">{summary}</p>
-                    <div className="space-y-3 mb-6">
-                        {suggestedQuestions.map((q, i) => (
-                            <button
-                                key={i}
-                                onClick={() => handleQuestionClick(q)}
-                                className="w-full text-left p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors duration-200 text-gray-300"
-                            >
-                                {q}
-                            </button>
-                        ))}
-                    </div>
-
-                    <form onSubmit={onSubmit} className="flex gap-2 mb-4">
-                        <input
-                            value={question}
-                            onChange={(e) => setQuestion(e.target.value)}
-                            placeholder="Ask the advisor about your portfolio..."
-                            className="flex-1 bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-2 px-4 rounded-lg"
-                        >
-                            Ask
-                        </button>
-                    </form>
-
-                    {loading && <p className="text-sm text-gray-400">Thinking...</p>}
-                    {error && <p className="text-sm text-red-400">{error}</p>}
-                    {answer && (
-                        <div className="mt-4 p-4 bg-gray-700 rounded-lg whitespace-pre-wrap text-gray-100">
-                            {answer}
+                    {loadingInit && <p className="text-gray-400 mb-6">Initializing AI Advisor...</p>}
+                    {error && !loadingInit && <p className="text-red-400 mb-6">{error}</p>}
+                    {(displayedSummary || isTyping) && (
+                        <p className="text-gray-400 mb-6">
+                            {displayedSummary}
+                            {isTyping && <span className="animate-pulse">|</span>}
+                        </p>
+                    )}
+                    {!loadingInit && suggestedQuestions.length > 0 && (
+                        <div className="space-y-3 mb-6">
+                            {suggestedQuestions.map((q, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => handleQuestionClick(q)}
+                                    className="w-full text-left p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors duration-200 text-gray-300"
+                                >
+                                    {q}
+                                </button>
+                            ))}
                         </div>
+                    )}
+
+                    {!loadingInit && suggestedQuestions.length > 0 && (
+                        <>
+                            <form onSubmit={onSubmit} className="flex gap-2 mb-4">
+                                <input
+                                    value={question}
+                                    onChange={(e) => setQuestion(e.target.value)}
+                                    placeholder="Ask the advisor about your portfolio..."
+                                    className="flex-1 bg-gray-700 text-gray-100 p-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={loadingQuestion}
+                                    className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-2 px-4 rounded-lg"
+                                >
+                                    Ask
+                                </button>
+                            </form>
+
+                            {loadingQuestion && <p className="text-sm text-gray-400">Thinking...</p>}
+                            {answer && (
+                                <div className="mt-4 p-4 bg-gray-700 rounded-lg whitespace-pre-wrap text-gray-100">
+                                    {answer}
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
             )}
