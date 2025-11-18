@@ -15,7 +15,7 @@ async function askGemini(prompt: string): Promise<string> {
     if (!apiKey) throw new Error('Missing GEMINI_API_KEY. Set it in .env.local and restart the dev server.');
     
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
     
     const result = await model.generateContent({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
