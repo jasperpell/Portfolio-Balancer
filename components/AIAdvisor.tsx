@@ -106,7 +106,7 @@ Generate exactly 5 relevant, specific questions that a user might want to ask ab
         if (suggestedQuestions.length > 0 && !question.trim() && !isInputFocused) {
             const cycleInterval = setInterval(() => {
                 setCurrentPromptIndex((prevIndex) => (prevIndex + 1) % suggestedQuestions.length);
-            }, 3000); // Change prompt every 3 seconds
+            }, 5000); // Change prompt every 5 seconds
             
             return () => clearInterval(cycleInterval);
         }
@@ -183,9 +183,8 @@ Generate exactly 5 relevant, specific questions that a user might want to ask ab
                                     />
                                     {!question.trim() && !isInputFocused && suggestedQuestions[currentPromptIndex] && (
                                         <div 
-                                            className="absolute inset-0 flex items-center px-3 overflow-hidden cursor-pointer"
+                                            className="absolute inset-0 flex items-center px-3 overflow-hidden pointer-events-none"
                                             key={currentPromptIndex}
-                                            onClick={() => handleQuestionClick(suggestedQuestions[currentPromptIndex])}
                                         >
                                             <span className="text-gray-500 truncate animate-fade-in">
                                                 {suggestedQuestions[currentPromptIndex]}
