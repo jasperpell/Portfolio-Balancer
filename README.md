@@ -18,3 +18,18 @@ View your app in AI Studio: https://ai.studio/apps/drive/1dkst__wwX9oqPmAZs016vD
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Deploy to GitHub Pages
+
+This project is configured for automatic deployment to GitHub Pages. 
+
+### Setup
+
+1. In your GitHub repository, go to **Settings** > **Pages**
+2. Under "Build and deployment", select **GitHub Actions** as the source
+3. Push changes to the `main` branch to trigger automatic deployment
+4. Your app will be available at: `https://[username].github.io/Portfolio-Balancer/`
+
+### Manual Deployment
+
+You can also manually trigger a deployment from the **Actions** tab by running the "Deploy to GitHub Pages" workflow.
