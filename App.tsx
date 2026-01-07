@@ -1,4 +1,3 @@
-
 import React, { useMemo } from 'react';
 import usePersistentState from './hooks/usePersistentState';
 import { Allocation, Holding } from './types';
@@ -8,7 +7,6 @@ import { AllocationChart } from './components/AllocationChart';
 import { RebalanceTable } from './components/RebalanceTable';
 import { AccountValues } from './components/AccountValues';
 import { SharedLegend } from './components/SharedLegend';
-import { AIAdvisor } from './components/AIAdvisor';
 import { StockMarketBanner } from './components/StockMarketBanner';
 
 const App: React.FC = () => {
@@ -195,11 +193,6 @@ const App: React.FC = () => {
                                </div>
                            </div>
                        )}
-                        <AIAdvisor
-                            totalValue={totalValue}
-                            currentAllocation={currentAllocation}
-                            targetAllocation={targetAllocation}
-                        />
                     </div>
                 </main>
                 </div>
@@ -207,5 +200,5 @@ const App: React.FC = () => {
         </div>
     );
 };
-
+ 
 export default App;
