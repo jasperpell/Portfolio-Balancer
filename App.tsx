@@ -135,7 +135,7 @@ const App: React.FC = () => {
                         <div className="flex items-center space-x-3">
                             <h1 className="inline-flex items-baseline gap-2 text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
                                 <span>Portfolio Rebalancer</span>
-                                <span className="text-sm text-gray-400 whitespace-nowrap">by Baggins</span>
+                                <span className="text-sm text-gray-400 whitespace-nowrap">by Jasper Pell</span>
                             </h1>
                         </div>
                     </header>
