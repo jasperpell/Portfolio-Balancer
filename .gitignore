@@ -13,6 +13,25 @@ dist-ssr
 *.local
 screenshots
 
+# Environment files. *.local above already ignores .env.local,
+# which the removed AI advisor used for GEMINI_API_KEY.
+.env
+.env.*
+!.env.example
+
+# Private keys and credential dumps
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+credentials.json
+service-account*.json
+
+# Brokerage CSV exports can contain personal holdings
+*.csv
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
