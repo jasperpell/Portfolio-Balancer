@@ -78,3 +78,7 @@ A typed dollar amount still feeds the charts and the portfolio total. Only uploa
 [https://jasperpell.github.io/Portfolio-Balancer/](https://jasperpell.github.io/Portfolio-Balancer/)
 
 The Pages workflow publishes this project site. The Vite `base` path matches that URL.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
